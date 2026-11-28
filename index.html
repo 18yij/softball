@@ -1,2003 +1,1068 @@
-<!-- =========================================================
-  SOFTBALL LAB｜新舊隊員分級檢核系統
-  適用於原有「壘球數位學習網站_導覽版.html」
-  請將本段放在原始 index.html 的 </body> 前方
-========================================================= -->
 
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c32">
+<title>SOFTBALL LAB｜壘球數位學習平台</title>
 <style>
-/* ===== 檢核系統樣式 ===== */
-
-.asm {
-  --a-dark: #103e35;
-  --a-green: #2c865e;
-  --a-light: #e7f5ea;
-  --a-line: #d7e6dc;
-  --a-muted: #60756a;
-  --a-orange: #a86237;
-  width: 100%;
-  color: #1c3530;
-}
-
-.asm * {
-  box-sizing: border-box;
-}
-
-.asm button,
-.asm input {
-  font: inherit;
-}
-
-.asm-panel {
-  background: white;
-  border: 1px solid var(--a-line);
-  border-radius: 18px;
-  padding: 24px;
-  margin: 16px 0;
-}
-
-.asm-panel h2 {
-  font-size: 21px;
-  margin: 0 0 12px;
-}
-
-.asm-panel h3 {
-  font-size: 16px;
-  margin: 0 0 10px;
-}
-
-.asm-panel p {
-  color: var(--a-muted);
-  font-size: 13px;
-  line-height: 1.8;
-}
-
-.asm-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 20px 0;
-}
-
-.asm-tab {
-  padding: 16px;
-  text-align: left;
-  border: 1px solid var(--a-line);
-  border-radius: 13px;
-  background: #fff;
-  color: var(--a-dark);
-  cursor: pointer;
-}
-
-.asm-tab strong,
-.asm-tab small {
-  display: block;
-}
-
-.asm-tab strong {
-  font-size: 16px;
-}
-
-.asm-tab small {
-  color: var(--a-muted);
-  margin-top: 3px;
-}
-
-.asm-tab.active {
-  background: var(--a-dark);
-  color: white;
-  border-color: var(--a-dark);
-}
-
-.asm-tab.active small {
-  color: #c6e8d4;
-}
-
-.asm-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.asm-status {
-  border: 1px solid var(--a-line);
-  background: #f8fbf8;
-  padding: 15px;
-  border-radius: 12px;
-}
-
-.asm-status strong {
-  display: block;
-  font-size: 14px;
-}
-
-.asm-status small {
-  display: block;
-  color: var(--a-muted);
-  margin-top: 5px;
-  line-height: 1.6;
-}
-
-.asm-badge {
-  display: inline-block;
-  margin-bottom: 7px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: #fff0e1;
-  color: #93552e;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.asm-badge.pass {
-  color: #17633b;
-  background: #dff5e6;
-}
-
-.asm-question {
-  border: 1px solid var(--a-line);
-  background: #fcfdfb;
-  border-radius: 14px;
-  padding: 18px;
-  margin: 13px 0;
-}
-
-.asm-question h3 {
-  font-size: 15px;
-  margin: 0 0 13px;
-}
-
-.asm-num {
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .08em;
-  color: #43805a;
-  margin-bottom: 8px;
-}
-
-.asm-choices {
-  display: grid;
-  gap: 8px;
-}
-
-.asm-choice {
-  width: 100%;
-  border: 1px solid #d7e4d9;
-  background: white;
-  color: #315441;
-  border-radius: 10px;
-  padding: 11px 13px;
-  text-align: left;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.asm-choice:hover {
-  border-color: #529a71;
-}
-
-.asm-choice[aria-pressed="true"] {
-  background: #e3f4e8;
-  border-color: #35865d;
-  font-weight: 800;
-}
-
-.asm-answer {
-  margin-top: 11px;
-  padding: 12px;
-  border-radius: 10px;
-  background: #e8f6eb;
-  color: #286445;
-  font-size: 12px;
-  line-height: 1.75;
-}
-
-.asm-answer.bad {
-  background: #fff1e5;
-  color: #91542f;
-}
-
-.asm-checkrow {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 10px;
-  border-bottom: 1px solid #e7eee8;
-  cursor: pointer;
-}
-
-.asm-checkrow:last-child {
-  border-bottom: none;
-}
-
-.asm-checkrow input {
-  width: 19px;
-  height: 19px;
-  flex: 0 0 auto;
-  margin-top: 3px;
-  accent-color: #27784f;
-}
-
-.asm-checkrow strong {
-  display: block;
-  font-size: 14px;
-}
-
-.asm-checkrow small {
-  display: block;
-  color: var(--a-muted);
-  margin-top: 4px;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.asm-module {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 0;
-  border-bottom: 1px solid #e7eee8;
-  font-size: 13px;
-}
-
-.asm-module:last-child {
-  border-bottom: none;
-}
-
-.asm-module a {
-  color: #1f7851;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  font-weight: 800;
-}
-
-.asm-field {
-  margin: 12px 0;
-}
-
-.asm-field label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.asm-field input {
-  width: 100%;
-  padding: 11px 13px;
-  border: 1px solid #cbdcd0;
-  border-radius: 10px;
-  background: white;
-  color: #183d2c;
-}
-
-.asm-field input:focus {
-  outline: 3px solid #c9edcf;
-  border-color: #37825b;
-}
-
-.asm-btnrow {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-  margin: 18px 0 5px;
-}
-
-.asm-btn {
-  min-height: 42px;
-  padding: 10px 16px;
-  border: 1px solid #c9dfcf;
-  border-radius: 11px;
-  font-size: 13px;
-  font-weight: 800;
-  background: #eaf5ec;
-  color: #1b583c;
-  cursor: pointer;
-}
-
-.asm-btn.primary {
-  color: white;
-  background: #145039;
-  border-color: #145039;
-}
-
-.asm-btn:hover {
-  filter: brightness(.96);
-}
-
-.asm-notice {
-  padding: 14px 17px;
-  margin: 15px 0;
-  border-radius: 11px;
-  background: #fff5e9;
-  border-left: 4px solid #be8054;
-  color: #855332;
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-.asm-result {
-  padding: 23px;
-  border-radius: 17px;
-  border: 1px solid #c9e5d2;
-  background: linear-gradient(135deg, #e6f7e9, #f6faf4);
-}
-
-.asm-result.wait {
-  background: linear-gradient(135deg, #fff5e8, #fffaf3);
-  border-color: #ecd8bb;
-}
-
-.asm-result h2 {
-  font-size: 23px;
-  margin-bottom: 7px;
-}
-
-.asm-result p {
-  font-size: 13px;
-}
-
-.asm-small {
-  color: #72877b;
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-.asm-divider {
-  border: 0;
-  border-top: 1px solid #e2ebe3;
-  margin: 22px 0;
-}
-
-@media (max-width: 650px) {
-  .asm-grid,
-  .asm-tabs {
-    grid-template-columns: 1fr;
-  }
-
-  .asm-panel {
-    padding: 16px;
-  }
-
-  .asm-question {
-    padding: 14px;
-  }
-}
+:root{--dark:#123c32;--green:#277654;--mint:#dff3e5;--bg:#f4f7f2;--ink:#213d33;--muted:#71857a;--line:#d8e5da;--orange:#d58456}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e6a66d;outline-offset:2px}
+h1,h2,h3,p{margin-top:0}
+.top{height:74px;position:sticky;top:0;z-index:50;background:#ffffffef;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:22px;padding:0 4%}
+.logo{background:var(--dark);color:#e3ffde;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;font-size:24px}
+.brand{font-size:17px;font-weight:900;color:var(--dark);white-space:nowrap;line-height:1.15}
+.brand small{display:block;font-size:10px;font-weight:600;color:#779083;margin-top:5px}
+.topnav{display:flex;gap:4px;flex-wrap:wrap}
+.topnav a{padding:10px 12px;border-radius:10px;font-weight:800;font-size:13px}
+.topnav a.active,.topnav a:hover{background:var(--mint);color:var(--dark)}
+.user-pill{margin-left:auto;background:#eaf5ed;color:#296747;border-radius:99px;padding:8px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+.layout{max-width:1540px;margin:auto;display:grid;grid-template-columns:255px minmax(0,1fr);gap:28px;padding:28px 4% 75px}
+.side{background:white;border:1px solid var(--line);border-radius:21px;padding:20px 15px;position:sticky;top:97px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;box-shadow:0 10px 30px #1a4d3610}
+.side h3{font-size:17px;margin:5px 9px 12px}
+.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#4c986a;font-weight:900}
+.group{color:#91a497;font-weight:900;font-size:11px;letter-spacing:.1em;margin:20px 10px 8px}
+.side a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;font-size:13px;font-weight:750;color:#526c5e}
+.side a:hover,.side a.active{background:#e3f2e7;color:#145139}
+.no{width:20px;color:#91a79a;font-size:11px}
+.done{margin-left:auto;color:#2e9363}
+.progress{height:8px;border-radius:20px;background:#e6eee7;overflow:hidden;margin:12px 9px 5px}
+.progress>div{height:100%;background:#379b6a;transition:width .3s}
+.progress-label{font-size:11px;color:var(--muted);margin:0 9px}
+.main{min-width:0;max-width:1170px;width:100%}
+.breadcrumb{color:#809186;font-size:12px;margin:4px 0 19px}
+.hero{background:radial-gradient(circle at 85% 12%,#426d4c 0,transparent 33%),linear-gradient(120deg,#103d33,#1d5645);border-radius:27px;color:#f2fff2;padding:50px 45px;min-height:315px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;position:relative}
+.hero h1{font-size:clamp(34px,5vw,63px);line-height:1.15;letter-spacing:-.045em;margin:14px 0}
+.hero p{color:#d5eddf;max-width:620px;font-size:14px}
+.hero .eyebrow{color:#b8edbd}
+.hero:after{content:"";position:absolute;right:-115px;bottom:-175px;width:470px;height:470px;border:2px solid #a5efaf36;border-radius:50%;box-shadow:0 0 0 60px #a5efaf10,0 0 0 130px #a5efaf09;pointer-events:none}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px;position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d2e3d5;background:#eaf3eb;color:#205a3e;border-radius:11px;padding:10px 15px;font-size:13px;font-weight:850;min-height:42px}
+.btn.primary{background:var(--dark);color:white;border-color:var(--dark)}
+.btn.light{background:#cdf1cf;color:#18482c;border-color:#cdf1cf}
+.btn:hover{filter:brightness(.97)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:32px 0 14px;gap:12px}
+.section-head h2{font-size:22px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:19px;padding:23px;margin-bottom:14px}
+.card h3{font-size:17px;margin:8px 0}
+.card p,.panel p{color:#647a6e;font-size:13px}
+.card .symbol{font-size:30px}
+.card a{font-weight:800;font-size:12px;color:var(--green)}
+.panel h2{font-size:21px;margin-bottom:13px}
+.panel h3{font-size:16px;margin-top:14px}
+.chapter{background:linear-gradient(135deg,#e2f1e5,#f2f7ed);border:1px solid #d1e6d6;padding:28px;border-radius:22px;margin-bottom:19px}
+.chapter h1{font-size:clamp(27px,3.4vw,40px);line-height:1.25;margin:10px 0}
+.chapter p{color:#597469;font-size:14px;max-width:750px}
+.target{border:1px solid #cfe5d4;background:#eaf5ec;border-radius:15px;padding:15px 20px;margin:15px 0 22px;font-size:13px}
+.target strong{display:block;color:#205c40}
+.target p{margin:5px 0 0}
+.tag{display:inline-block;border-radius:50px;background:#e0f4e5;color:#23714c;padding:4px 11px;font-size:11px;font-weight:900}
+.tag.orange{background:#fff0e5;color:#9c633e}
+.notice{background:#fff4e7;border-left:4px solid #c98758;border-radius:9px;padding:12px 15px;color:#805937;font-size:12px;margin:15px 0;line-height:1.8}
+.steps{display:grid;gap:9px}
+.step{display:flex;align-items:start;gap:12px;border:1px solid #e3ede5;background:#fcfdfc;padding:13px;border-radius:11px}
+.step b{background:#dff1e5;color:#246848;padding:5px 11px;border-radius:8px;min-width:35px;text-align:center}
+.step p{margin:0;font-size:13px}
+.step strong{font-size:14px}
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.role{border:1px solid #d8e7dc;background:#f9fcf9;border-radius:12px;padding:13px}
+.role strong{display:block;font-size:14px}
+.role p{margin:4px 0 0;font-size:12px}
+#fieldSvg{width:100%;max-width:660px;display:block;margin:auto}
+#fieldSvg [data-act]{cursor:pointer}
+#fieldSvg [data-act]:hover{filter:drop-shadow(0 0 6px #ffeaa4)}
+.demo{border:1px solid #cce0d4;background:linear-gradient(130deg,#d7f0e1,#f2fbf1);border-radius:14px;padding:20px;text-align:center;overflow:hidden}
+.demo-ball{display:inline-block;background:#fff;border:2px solid #c77e55;border-radius:50%;width:22px;height:22px;box-shadow:0 3px 8px #56796738;animation:throw 2.5s ease-in-out infinite}
+@keyframes throw{0%{transform:translateX(-95px) translateY(28px)}50%{transform:translateX(95px) translateY(-18px)}100%{transform:translateX(-95px) translateY(28px)}}
+.animation-shell{border-radius:20px;background:#092a2d;padding:15px;color:#e1f4e9}
+.animation-shell canvas{display:block;width:100%;height:auto;border-radius:12px;background:#133b3b}
+.animation-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+.animation-bar button,.animation-bar select{background:#1d5348;border:1px solid #417c6b;border-radius:9px;padding:8px 12px;color:white;font-size:12px;font-weight:800}
+.animation-bar input[type=range]{flex:1;min-width:100px;accent-color:#8eebad}
+.scenario-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}
+.scenario-tabs button{background:#edf7ef;border:1px solid #d4e8da;border-radius:11px;padding:12px 8px;text-align:left;color:#285940;font-size:12px;font-weight:800}
+.scenario-tabs button.active{background:#1d674a;color:white;border-color:#1d674a}
+.scenario-tabs small{display:block;font-size:10px;opacity:.75;margin-top:4px}
+.scene-caption{background:#123f3f;padding:14px;border:1px solid #4a7970;border-radius:10px;margin-top:11px;font-size:13px;min-height:72px}
+#fpCanvas{touch-action:none;cursor:grab}
+#fpCanvas:active{cursor:grabbing}
+.fp-hud{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin-top:9px;color:#c6f4df}
+.fp-touch{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.fp-touch button{min-width:52px;height:45px;border:1px solid #9ed7b4;border-radius:10px;color:#17583d;background:#e1f4e7;font-weight:900;touch-action:none}
+.checkrow{display:flex;align-items:start;gap:11px;padding:13px 2px;border-bottom:1px solid #e4ece5;cursor:pointer;font-size:13px}
+.checkrow input{margin-top:5px;width:18px;height:18px;accent-color:#267a50;flex-shrink:0}
+.checkrow small{display:block;font-size:12px;color:#70867a;margin-top:4px}
+.quiz{border:1px solid #d9e7dd;background:#fbfdfb;border-radius:15px;padding:18px;margin:13px 0}
+.quiz h3{font-size:15px;margin:4px 0 13px}
+.opts{display:grid;gap:8px}
+.opt{padding:11px 13px;text-align:left;border-radius:10px;border:1px solid #d8e5db;background:white;color:#315a42;font-size:13px}
+.opt:hover{border-color:#6fa785}
+.opt.selected{background:#e0f3e6;border-color:#378d60;font-weight:800}
+.answer{border-radius:10px;background:#e5f5e8;color:#236540;padding:12px;margin-top:11px;font-size:12px}
+.answer.bad{background:#fff0e6;color:#915734}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin:17px 0}
+.metric{border:1px solid #d9e5da;background:#f8fbf8;border-radius:12px;padding:15px}
+.metric strong{display:block;font-size:14px;margin:4px 0}
+.metric small{font-size:12px;color:#71867a}
+.pass{color:#1b8651;font-size:12px;font-weight:900}
+.fail{color:#ad6a3e;font-size:12px;font-weight:900}
+.form-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.form-row input,.form-row select,.field-input{padding:11px 12px;border-radius:10px;border:1px solid #cbded1;background:#fff;color:var(--ink);max-width:100%}
+.field-input{width:100%}
+.result{border:1px solid #b8dcc7;background:#e6f6e9;padding:20px;border-radius:15px;margin:16px 0}
+.result.pending{background:#fff5e9;border-color:#edddc4}
+.result h2{margin-bottom:7px}
+.result p{margin-bottom:0}
+.module-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #e2ebe3;padding:12px 0;font-size:13px}
+.module-row:last-child{border:0}
+.module-row a{color:#22784f;font-weight:850;text-decoration:underline;text-underline-offset:3px}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:24px 0;border-top:1px solid var(--line);margin-top:30px}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:12px}
+@media(max-width:1100px){.topnav a{padding:8px}.layout{gap:17px;grid-template-columns:225px minmax(0,1fr)}}
+@media(max-width:850px){.top{height:auto;min-height:68px;padding:12px 4%;flex-wrap:wrap}.topnav{order:3;width:100%;overflow:auto;flex-wrap:nowrap}.topnav a{white-space:nowrap}.layout{display:block}.side{position:static;max-height:none;margin-bottom:20px}.grid{grid-template-columns:repeat(2,1fr)}.scenario-tabs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.hero{padding:35px 24px;min-height:285px}.grid,.grid.two,.role-grid,.metrics{grid-template-columns:1fr}.chapter{padding:22px}.scenario-tabs{grid-template-columns:1fr 1fr}.card,.panel{padding:17px}.user-pill{margin-left:0}.top{gap:11px}}
 </style>
-
+</head>
+<body>
+<header class="top">
+  <a href="#/home" class="logo" aria-label="SOFTBALL LAB 首頁">◆</a>
+  <a href="#/home" class="brand">SOFTBALL LAB<small>壘球數位互動學習平台</small></a>
+  <nav class="topnav" aria-label="主要導覽">
+    <a href="#/home" data-top="home">首頁</a>
+    <a href="#/field" data-top="field">基礎教材</a>
+    <a href="#/tactics" data-top="tactics">守備動畫</a>
+    <a href="#/firstperson" data-top="firstperson">第一視角 3D</a>
+    <a href="#/assessment" data-top="assessment">學習評量</a>
+  </nav>
+  <span class="user-pill" id="userPill">尚未建立隊員資料</span>
+</header>
+<div class="layout">
+  <aside class="side" id="sidebar" aria-label="學習導覽"></aside>
+  <main class="main" id="main" tabindex="-1">
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <div id="view"></div>
+    <div class="footer" id="footer"></div>
+  </main>
+</div>
 <script>
-(function () {
-  "use strict";
+"use strict";
 
-  /* =========================================================
-     一、基礎設定
-  ========================================================= */
-
-  const KEY = "softball_assessment_v3";
-
-  const NEW_MODULES = [
-    ["field", "球場認識"],
-    ["rules", "基本規則"],
-    ["skills", "基本動作"],
-    ["positions", "守位與職責"]
-  ];
-
-  const OLD_MODULES = [
-    ["coverage", "補位與戰術"],
-    ["tactics", "守備情境動畫"],
-    ["firstperson", "第一視角 3D"]
-  ];
-
-  const NEW_SKILLS = [
-    {
-      title: "準備姿勢",
-      detail: "膝蓋微彎、重心適當降低，能隨時啟動接球。"
-    },
-    {
-      title: "滾地球接捕",
-      detail: "能移動到來球路線，降低手套位置並穩定接球。"
-    },
-    {
-      title: "基本接球",
-      detail: "眼睛追蹤來球，能正確使用手套接住適當高度的傳球。"
-    },
-    {
-      title: "基本傳球",
-      detail: "能朝目標跨步、完成傳球動作，並控制方向。"
-    },
-    {
-      title: "動作後恢復守備",
-      detail: "傳接球後能保持平衡，並快速回到可繼續守備的姿勢。"
-    }
-  ];
-
-  /* =========================================================
-     二、新隊員認知測驗：10 題，至少 8 題正確
-  ========================================================= */
-
-  const NEW_QUESTIONS = [
-    {
-      q: "負責接投手投球，並處理本壘附近守備的是誰？",
-      options: ["捕手", "游擊手", "中外野手"],
-      correct: 0,
-      why: "捕手主要負責接捕投球、本壘周邊守備，也會協助場上溝通。"
-    },
-    {
-      q: "二壘與三壘之間的內野區域，通常由誰主要負責？",
-      options: ["一壘手", "游擊手", "右外野手"],
-      correct: 1,
-      why: "游擊手通常負責二、三壘之間的守備區域，並參與補位與雙殺。"
-    },
-    {
-      q: "接到隊友傳球，在一壘完成封殺，是哪個守位的常見職責？",
-      options: ["一壘手", "左外野手", "捕手"],
-      correct: 0,
-      why: "一壘手的重要職責之一，是接住傳向一壘的球完成出局。"
-    },
-    {
-      q: "主要負責中外野來球，並支援左右外野的守備員是誰？",
-      options: ["二壘手", "三壘手", "中外野手"],
-      correct: 2,
-      why: "中外野手需要判斷大範圍飛球與滾地球，也需協助外野溝通。"
-    },
-    {
-      q: "在投手板附近開始投球，並處理投手前方來球的是誰？",
-      options: ["投手", "捕手", "右外野手"],
-      correct: 0,
-      why: "投手負責投球，也必須參與投手周圍的守備與補位。"
-    },
-    {
-      q: "二壘附近的守備、封殺及雙殺轉傳，常由誰參與？",
-      options: ["左外野手", "二壘手", "捕手"],
-      correct: 1,
-      why: "二壘手需處理二壘附近來球，並與游擊手合作完成補位及雙殺。"
-    },
-    {
-      q: "三壘側強勁滾地球與部分短打，通常由誰優先處理？",
-      options: ["三壘手", "中外野手", "一壘手"],
-      correct: 0,
-      why: "三壘手需快速反應三壘側來球，兼顧三壘附近的壘包守備。"
-    },
-    {
-      q: "左外野方向的高飛球，通常由誰優先判斷接捕？",
-      options: ["右外野手", "左外野手", "投手"],
-      correct: 1,
-      why: "左外野手主要負責左外野防區，實際接球仍須與附近隊友溝通。"
-    },
-    {
-      q: "當球靠近本壘、跑者可能得分時，哪個守位通常負責本壘接球守備？",
-      options: ["捕手", "游擊手", "二壘手"],
-      correct: 0,
-      why: "捕手通常負責本壘附近的接球與處理，但仍需要隊友適當回傳。"
-    },
-    {
-      q: "一壘手為了處理滾地球離開一壘時，誰可能需要依球路補一壘？",
-      options: ["投手", "只需要觀眾", "打者"],
-      correct: 0,
-      why: "投手可依球路與隊伍分工補一壘，確保接球後仍有守備員可完成出局。"
-    }
-  ];
-
-  /* =========================================================
-     三、舊隊員戰術情境：5 題
-     每題同時檢核：
-     1. 戰術決策
-     2. 溝通口令
-     3. 幹部現場觀察
-  ========================================================= */
-
-  const OLD_SCENARIOS = [
-    {
-      title: "情境一｜一壘有人、游擊方向滾地球",
-      description:
-        "無人出局，一壘有跑者。滾地球打向游擊方向，游擊手有機會穩定接球。",
-      decisions: [
-        "視接球位置與時間，優先嘗試二壘封殺，再評估雙殺",
-        "不看跑者位置，直接把球丟往本壘",
-        "所有守備員一起追球"
-      ],
-      decisionCorrect: 0,
-      calls: [
-        "大家隨便！",
-        "二壘！二壘！",
-        "不用說話"
-      ],
-      callCorrect: 1,
-      why: "一壘跑者受到迫進限制，二壘可能有封殺機會。是否形成雙殺，仍取決於球路及傳球時間。"
-    },
-    {
-      title: "情境二｜一壘手離壘處理滾地球",
-      description:
-        "球打到一壘前方，一壘手向前處理來球，原本的一壘壘包暫時無人。",
-      decisions: [
-        "其他守備員都站在原地",
-        "投手依球路迅速往一壘補位",
-        "一壘手不處理球，直接離場"
-      ],
-      decisionCorrect: 1,
-      calls: [
-        "不用溝通",
-        "讓球自己滾",
-        "我補一壘！傳這裡！"
-      ],
-      callCorrect: 2,
-      why: "一壘手離壘時，投手可依戰術分工補位，讓接球者有明確傳球目標。"
-    },
-    {
-      title: "情境三｜中外野安打與回傳",
-      description:
-        "一壘有人，打者擊出中外野安打；外野手接球後，跑者可能繼續推進。",
-      decisions: [
-        "不看跑者，任意長傳",
-        "觀察跑者與壘包，由適當的中繼員協助回傳",
-        "整個內野全部跑到外野"
-      ],
-      decisionCorrect: 1,
-      calls: [
-        "中繼！看跑者！",
-        "不要接球！",
-        "全員停止移動！"
-      ],
-      callCorrect: 0,
-      why: "外野回傳需要觀察跑者位置，透過中繼及明確溝通提高傳球效率。"
-    },
-    {
-      title: "情境四｜三壘跑者遇到外野飛球",
-      description:
-        "一人出局，三壘有人。打者擊出外野飛球，外野手可能接殺，攻方想搶分。",
-      decisions: [
-        "跑者無須觀察球，直接跑回本壘",
-        "跑者可從三壘直接抄近路回本壘",
-        "先觀察接殺與再觸壘要求，再評估是否推進"
-      ],
-      decisionCorrect: 2,
-      calls: [
-        "接殺後確認回壘，再判斷是否衝本壘！",
-        "不用管規則！",
-        "全部停在休息區！"
-      ],
-      callCorrect: 0,
-      why: "飛球被合法接殺後，跑者必須符合再觸壘要求，才能合法推進。"
-    },
-    {
-      title: "情境五｜三壘側短打的守備合作",
-      description:
-        "無人出局，打者短打到三壘側。三壘手往前接球，其他守備員需要同步反應。",
-      decisions: [
-        "三壘手處理來球，其他隊友依事先分工補位並判斷傳球目標",
-        "所有人都追同一顆球，不需要補位",
-        "等跑者到達壘包後才開始移動"
-      ],
-      decisionCorrect: 0,
-      calls: [
-        "誰接都可以，不用說話",
-        "我處理！其他人補位！",
-        "別管跑者！"
-      ],
-      callCorrect: 1,
-      why: "短打需要分工、補位及明確口令。真正的傳球目標須依跑者速度與球的位置判斷。"
-    }
-  ];
-
-  /* =========================================================
-     四、儲存資料
-     注意：此版本儲存在使用者自己的瀏覽器
-  ========================================================= */
-
-  function blankState() {
-    return {
-      role: "new",
-
-      player: {
-        new: "",
-        old: ""
-      },
-
-      assessor: {
-        new: "",
-        old: ""
-      },
-
-      newAnswers: Array(10).fill(null),
-      newSubmitted: false,
-
-      newSkills: Array(5).fill(false),
-
-      oldDecisions: Array(5).fill(null),
-      oldCalls: Array(5).fill(null),
-      oldSubmitted: false,
-
-      oldObserved: Array(5).fill(false),
-
-      practice: {
-        new: false,
-        old: false
-      },
-
-      verified: {
-        new: null,
-        old: null
-      }
-    };
-  }
-
-  function loadState() {
-    const base = blankState();
-
-    try {
-      const saved = JSON.parse(
-        localStorage.getItem(KEY) || "null"
-      );
-
-      if (!saved || typeof saved !== "object") {
-        return base;
-      }
-
-      return {
-        ...base,
-        ...saved,
-
-        player: {
-          ...base.player,
-          ...(saved.player || {})
-        },
-
-        assessor: {
-          ...base.assessor,
-          ...(saved.assessor || {})
-        },
-
-        practice: {
-          ...base.practice,
-          ...(saved.practice || {})
-        },
-
-        verified: {
-          ...base.verified,
-          ...(saved.verified || {})
-        },
-
-        newAnswers:
-          validArray(saved.newAnswers, 10, null),
-
-        newSkills:
-          validArray(saved.newSkills, 5, false),
-
-        oldDecisions:
-          validArray(saved.oldDecisions, 5, null),
-
-        oldCalls:
-          validArray(saved.oldCalls, 5, null),
-
-        oldObserved:
-          validArray(saved.oldObserved, 5, false)
-      };
-    } catch (error) {
-      return base;
-    }
-  }
-
-  function validArray(value, length, fallback) {
-    if (!Array.isArray(value)) {
-      return Array(length).fill(fallback);
-    }
-
-    return Array.from(
-      { length },
-      (_, index) =>
-        value[index] === undefined
-          ? fallback
-          : value[index]
-    );
-  }
-
-  let state = loadState();
-
-  function saveState() {
-    try {
-      localStorage.setItem(
-        KEY,
-        JSON.stringify(state)
-      );
-    } catch (error) {
-      console.warn(
-        "無法儲存檢核紀錄：",
-        error
-      );
-    }
-  }
-
-  function escapeHTML(value) {
-    return String(value ?? "").replace(
-      /[&<>"']/g,
-      character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[character]
-    );
-  }
-
-  /* =========================================================
-     五、成績計算
-  ========================================================= */
-
-  function newScore() {
-    return NEW_QUESTIONS.reduce(
-      (score, question, index) =>
-        score + (
-          state.newAnswers[index] === question.correct
-            ? 1
-            : 0
-        ),
-      0
-    );
-  }
-
-  function oldOnlineCorrect(index) {
-    const question = OLD_SCENARIOS[index];
-
-    return (
-      state.oldDecisions[index] === question.decisionCorrect &&
-      state.oldCalls[index] === question.callCorrect
-    );
-  }
-
-  function oldOnlineScore() {
-    return OLD_SCENARIOS.reduce(
-      (score, _, index) =>
-        score + (oldOnlineCorrect(index) ? 1 : 0),
-      0
-    );
-  }
-
-  function oldCompleteScore() {
-    if (!state.oldSubmitted) {
-      return 0;
-    }
-
-    return OLD_SCENARIOS.reduce(
-      (score, _, index) =>
-        score + (
-          oldOnlineCorrect(index) &&
-          state.oldObserved[index]
-            ? 1
-            : 0
-        ),
-      0
-    );
-  }
-
-  function assignedModules(role) {
-    return role === "new"
-      ? NEW_MODULES
-      : OLD_MODULES;
-  }
-
-  function moduleStatus(role) {
-    const items = assignedModules(role);
-
-    // 使用原網站已有的 completed Set
-    const done = items.filter(
-      ([id]) => completed.has(id)
-    ).length;
-
-    return {
-      done,
-      total: items.length,
-      pass: done === items.length
-    };
-  }
-
-  function resultFor(role) {
-    const modules = moduleStatus(role);
-    const verified = Boolean(
-      state.verified[role]
-    );
-
-    const practicePass =
-      state.practice[role] && verified;
-
-    if (role === "new") {
-      const score = newScore();
-      const skills = state.newSkills.filter(Boolean).length;
-
-      const knowledgePass =
-        state.newSubmitted && score >= 8;
-
-      const skillPass =
-        skills >= 4 && verified;
-
-      return {
-        knowledgeScore: score,
-        skillScore: skills,
-        knowledgePass,
-        skillPass,
-        modulePass: modules.pass,
-        practicePass,
-        verified,
-        pass:
-          knowledgePass &&
-          skillPass &&
-          modules.pass &&
-          practicePass
-      };
-    }
-
-    const onlineScore = oldOnlineScore();
-    const scenarioScore = oldCompleteScore();
-
-    const scenarioPass =
-      state.oldSubmitted &&
-      scenarioScore >= 4 &&
-      verified;
-
-    return {
-      onlineScore,
-      scenarioScore,
-      scenarioPass,
-      modulePass: modules.pass,
-      practicePass,
-      verified,
-      pass:
-        scenarioPass &&
-        modules.pass &&
-        practicePass
-    };
-  }
-
-  /* =========================================================
-     六、評量頁面
-  ========================================================= */
-
-  // 覆寫原網站的評量頁，其餘教材、導覽及動畫保留。
-  window.assessment = function assessmentUpdated() {
-    return (
-      unitHeader(
-        "assessment",
-        "依照教學目標，完成分級學習與實作檢核"
-      ) +
-      target(
-        "新隊員檢核基本守位與動作；舊隊員檢核攻防判斷與團隊溝通。兩者皆需完成指定數位教材及實體練習。"
-      ) +
-      '<div id="assessment-v3" class="asm"></div>'
-    );
+/* ============== 基礎資料與本機儲存 ============== */
+const LESSONS=[
+  {id:"home",title:"首頁",group:"平台導覽"},
+  {id:"about",title:"企劃介紹",group:"平台導覽"},
+  {id:"field",title:"球場認識",group:"LEVEL 1｜新手基礎"},
+  {id:"rules",title:"基本規則",group:"LEVEL 1｜新手基礎"},
+  {id:"skills",title:"基本動作",group:"LEVEL 1｜新手基礎"},
+  {id:"positions",title:"守位與職責",group:"LEVEL 1｜新手基礎"},
+  {id:"coverage",title:"補位與戰術",group:"LEVEL 2｜進階應用"},
+  {id:"tactics",title:"守備情境動畫",group:"LEVEL 2｜進階應用"},
+  {id:"firstperson",title:"第一視角 3D",group:"LEVEL 2｜進階應用"},
+  {id:"path",title:"差異化學習路徑",group:"學習與評量"},
+  {id:"assessment",title:"學習評量與檢核",group:"學習與評量"}
+];
+const LEARN_IDS=["field","rules","skills","positions","coverage","tactics","firstperson"];
+const BASIC_IDS=["field","rules","skills","positions"];
+const ADV_IDS=["coverage","tactics","firstperson"];
+const $=id=>document.getElementById(id);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const emptyArr=n=>Array(n).fill(null);
+const STORE="softball_lab_complete_2026_v1";
+let database={active:null,players:[]};
+try{
+  const old=JSON.parse(localStorage.getItem(STORE)||"null");
+  if(old&&Array.isArray(old.players))database=old;
+}catch(e){}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(database))}catch(e){console.warn("本機儲存失敗",e)}}
+function player(){return database.players.find(p=>p.id===database.active)||null}
+function createPlayer(name,role){
+  return {
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    name,role,completed:[],
+    basicAnswers:emptyArr(10),basicSubmitted:false,
+    skills:Array(5).fill(false),
+    advancedDecisions:emptyArr(5),advancedCalls:emptyArr(5),
+    advancedSubmitted:false,observed:Array(5).fill(false),
+    practice:false,drill:"",coachName:"",approval:null
   };
+}
+let currentPage="home";
+let frameID=0;
+function titleOf(id){return LESSONS.find(x=>x.id===id)?.title||"首頁"}
+function navigate(id){location.hash="#/"+id}
+function sectionHeader(id,subtitle){
+  return `<div class="chapter"><span class="eyebrow">SOFTBALL LEARNING UNIT</span>
+  <h1>${titleOf(id)}</h1><p>${subtitle}</p></div>`;
+}
+function target(text){
+  return `<div class="target"><strong>🎯 本單元學習目標</strong><p>${text}</p></div>`;
+}
+function panel(title,body){return `<section class="panel"><h2>${title}</h2>${body}</section>`}
+function step(n,title,description){
+  return `<div class="step"><b>${n}</b><div><strong>${title}</strong><p>${description}</p></div></div>`;
+}
+function card(id,icon,title,description){
+  return `<article class="card"><div class="symbol">${icon}</div><h3>${title}</h3>
+  <p>${description}</p><a href="#/${id}">進入單元 →</a></article>`;
+}
 
-  function statusCard(title, passed, detail) {
-    return `
-      <div class="asm-status">
-        <span class="asm-badge ${passed ? "pass" : ""}">
-          ${passed ? "✓ 已達標" : "尚未達標"}
-        </span>
-        <strong>${title}</strong>
-        <small>${detail}</small>
-      </div>
-    `;
+/* ============== 首頁與教材 ============== */
+function homePage(){
+  return `<section class="hero"><span class="eyebrow">LEARN · PRACTICE · IMPROVE</span>
+  <h1>從第一顆球，<br>學會整座球場。</h1>
+  <p>結合壘球基礎教材、立體守備動畫、第一視角探索與分級評量。
+  不同程度的隊員，都能依自己的學習需求前進。</p>
+  <div class="actions"><a class="btn light" href="#/path">選擇學習路徑</a>
+  <a class="btn" href="#/assessment">開始評量 →</a></div></section>
+  <div class="section-head"><h2>你的學習從這裡開始</h2></div>
+  <div class="grid">
+  ${card("field","◇","球場與規則","認識四個壘包、場地區域與基本出局方式。")}
+  ${card("tactics","◎","守備情境動畫","觀看六種球路、球員移動與傳球配合。")}
+  ${card("firstperson","◉","第一視角 3D","走進示意球場，練習移動與補位方向。")}
+  </div>
+  <div class="section-head"><h2>分級教學，對應不同需求</h2></div>
+  <div class="grid two">
+  <div class="card"><span class="tag">新進隊員</span><h3>先建立基礎能力</h3>
+  <p>依序學習場地、規則、動作與守位。最後完成十題測驗及五項技能檢核。</p>
+  <a href="#/path">查看新手路徑 →</a></div>
+  <div class="card"><span class="tag orange">舊隊員</span><h3>將經驗用於實戰</h3>
+  <p>透過補位、雙殺、中繼與情境模擬，練習戰術判斷及團隊溝通。</p>
+  <a href="#/tactics">開始情境訓練 →</a></div></div>`;
+}
+function aboutPage(){
+  return sectionHeader("about","以數位教材補充實體練習，讓新舊隊員都能獲得符合能力的指導。")+
+  panel("企劃核心",`<p>原本新隊員需要熟悉場地、規則及基本技術；舊隊員則需要更多戰術、判斷與協作練習。
+  本平台將課前預習、課中實作及課後檢核結合，協助幹部在有限時間內安排差異化訓練。</p>
+  <div class="steps">${step("01","課前","利用短篇教材與動畫建立概念。")}
+  ${step("02","課中","實際演練技術動作、守備補位與溝通。")}
+  ${step("03","課後","以線上測驗和幹部觀察確認學習成果。")}</div>`)+
+  panel("四項教學目標",`<ol>
+  <li>新隊員正確辨識守備位置及其基本職責。</li>
+  <li>新隊員完成基本傳接球與守備動作。</li>
+  <li>舊隊員能選擇適當攻防戰術並與隊友溝通。</li>
+  <li>不同程度隊員完成指定數位學習任務，並應用於實體訓練。</li></ol>`);
+}
+const POSITIONS=[
+  ["投手 P","投球、處理投手前方滾地球，並視球路協助補位。"],
+  ["捕手 C","接捕投球、本壘周邊守備及隊友溝通。"],
+  ["一壘手 1B","處理一壘附近來球，接傳球完成封殺。"],
+  ["二壘手 2B","處理二壘附近來球，參與雙殺、轉傳與補位。"],
+  ["三壘手 3B","處理三壘側強勁滾地球與短打。"],
+  ["游擊手 SS","守備二、三壘之間，協助雙殺與內野補位。"],
+  ["左外野 LF","處理左外野來球，協助回傳與支援。"],
+  ["中外野 CF","守備中外野，支援兩側外野及團隊溝通。"],
+  ["右外野 RF","處理右外野來球，支援回傳與內野。"]
+];
+function fieldDrawing(){
+  return `<svg id="fieldSvg" viewBox="0 0 680 540" role="img" aria-label="可點選守備位置的壘球場示意圖">
+    <defs><linearGradient id="grass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4ca17e"/><stop offset="1" stop-color="#23694e"/></linearGradient></defs>
+    <path d="M340 480 L45 178 Q340 -45 635 178 Z" fill="url(#grass)" stroke="#b4deba" stroke-width="3"/>
+    <path d="M340 465 L466 340 L340 214 L214 340 Z" fill="#c18c62" stroke="#f6d7b7" stroke-width="4"/>
+    <path d="M340 449 L450 340 L340 230 L230 340 Z" fill="#4d9e71"/>
+    <g stroke="#fff1d6" stroke-width="3" fill="none">
+      <path d="M340 465 L466 340 L340 214 L214 340 Z"/>
+      <path d="M340 465 L72 185 M340 465 L608 185"/>
+    </g>
+    <g fill="#fff8e4" transform="rotate(45 340 465)">
+      <rect x="333" y="458" width="14" height="14"/></g>
+    <g fill="#fff8e4">
+      <rect x="459" y="333" width="14" height="14" transform="rotate(45 466 340)"/>
+      <rect x="333" y="207" width="14" height="14" transform="rotate(45 340 214)"/>
+      <rect x="207" y="333" width="14" height="14" transform="rotate(45 214 340)"/>
+    </g>
+    ${[
+      [340,333,"P",0],[340,494,"C",1],[464,322,"1B",2],[416,258,"2B",3],
+      [219,323,"3B",4],[266,256,"SS",5],[170,140,"LF",6],[340,105,"CF",7],[510,140,"RF",8]
+    ].map(([x,y,ab,i])=>`<g data-act="position" data-idx="${i}" tabindex="0">
+      <circle cx="${x}" cy="${y}" r="18" fill="#a9e9f9" stroke="#155479" stroke-width="3"/>
+      <text x="${x}" y="${y+5}" fill="#113e50" font-size="13" font-weight="900" text-anchor="middle">${ab}</text>
+    </g>`).join("")}
+    <text x="340" y="528" font-size="15" font-weight="800" fill="#315e47" text-anchor="middle">本壘</text>
+  </svg>`;
+}
+function fieldPage(){
+  return sectionHeader("field","從本壘、三個壘包到九個守備位置，建立球場的空間概念。")+
+  target("辨識本壘、一壘、二壘、三壘及內外野方向，理解不同守備區域。")+
+  panel("互動球場地圖",`<p>點擊場上的球員圓點，查看各守位職責。</p>${fieldDrawing()}
+    <div class="target" id="fieldInfo">請選擇場上的球員位置。</div>`)+
+  panel("場地基本概念",`<div class="steps">
+  ${step("1","四個壘包","跑者通常依本壘→一壘→二壘→三壘→本壘的順序跑壘。")}
+  ${step("2","內野","球場中央包含投手區與主要壘包，內野手經常處理滾地球。")}
+  ${step("3","外野","位於內野後方，外野手接捕飛球並協助回傳。")}
+  ${step("4","界內與界外","球的落點與經過位置會影響界內、界外判定，實際依適用規則處理。")}
+  </div>`);
+}
+function rulesPage(){
+  return sectionHeader("rules","先看懂常用規則，再學習不同球路下的守備判斷。")+
+  target("了解基本出局方式、封殺、觸殺與飛球接殺後的再觸壘要求。")+
+  panel("最常遇到的三種出局",`<div class="grid">
+    <div class="card"><span class="tag">封殺</span><h3>Force out</h3><p>跑者被迫前進時，守備方在對應壘包持球完成封殺。</p></div>
+    <div class="card"><span class="tag">觸殺</span><h3>Tag out</h3><p>守備員持球或以持球手套合法觸及離壘跑者。</p></div>
+    <div class="card"><span class="tag">接殺</span><h3>Fly out</h3><p>守備員合法接住尚未落地的擊出飛球。</p></div>
+  </div>`)+
+  panel("情境理解",`<div class="steps">
+  ${step("01","一壘有人，打出內野滾地球","前位跑者通常受到迫進限制，守方可依球路評估先傳二壘。")}
+  ${step("02","外野高飛球被接住","跑者若要推進，必須符合再觸原壘包等規則。")}
+  ${step("03","已有兩人出局","守方可以依球的位置、跑者速度與壘包狀況判斷最穩定的第三個出局方式。")}
+  </div><div class="notice">實際比賽請以所屬賽事採用的壘球規則與裁判判定為準。</div>`);
+}
+function skillsPage(){
+  return sectionHeader("skills","把基本傳球、接球、滾地球處理拆解成容易練習的步驟。")+
+  target("能說明基本傳接球動作，並在實際練習時完成指定動作指標。")+
+  panel("教學動畫｜傳球方向與移動",`<div class="demo">
+    <p>準備姿勢 → 朝向目標跨步 → 傳球 → 恢復守備</p>
+    <div style="font-size:40px">🥎 <span class="demo-ball" aria-hidden="true"></span> 🧤</div>
+    <p class="muted">示意動畫：實際傳球須配合手臂動作、方向與安全距離。</p>
+  </div>`)+
+  panel("五項實體技能檢核",`<div class="steps">
+  ${step("01","準備姿勢","膝蓋微彎，降低重心，保持隨時可啟動的姿勢。")}
+  ${step("02","滾地球接捕","移到球的路線，降低手套，穩定處理來球。")}
+  ${step("03","基本接球","眼睛追蹤來球，適當使用手套。")}
+  ${step("04","基本傳球","朝目標跨步，控制傳球方向與完成動作。")}
+  ${step("05","恢復守備","傳球後保持平衡，回到可以繼續守備的姿勢。")}
+  </div><div class="notice">新隊員須由幹部實際觀察，五項至少達成四項才通過。</div>`);
+}
+function positionsPage(){
+  return sectionHeader("positions","九個守位有不同職責，守備合作也不只由接球者完成。")+
+  target("正確辨識九個守備位置，並能說明每個位置的基本工作。")+
+  `<div class="role-grid">${POSITIONS.map((p,i)=>`<article class="role">
+    <span class="tag">${String(i+1).padStart(2,"0")}</span>
+    <strong>${p[0]}</strong><p>${p[1]}</p></article>`).join("")}</div>`+
+  panel("記憶方式",`<p>先記住投捕手，再依一、二、三壘及游擊手認識內野；最後認識左、中、右外野。學會名稱後，再回到球場地圖確認站位。</p>
+  <a class="btn" href="#/field">返回互動球場</a>`);
+}
+function coveragePage(){
+  return sectionHeader("coverage","接球者之外的每一位球員，都可能有補位或支援任務。")+
+  target("能判斷封殺、補位、雙殺與中繼回傳的基本條件，並使用適當口令。")+
+  panel("四個核心守備觀念",`<div class="steps">
+  ${step("01","判斷球路","先確認球的位置、最有機會處理的守備員及跑者位置。")}
+  ${step("02","確認補位","若原守備員離開壘包，隊友需依戰術與球路補上。")}
+  ${step("03","選擇出局機會","封殺、觸殺、雙殺都須考量傳球時間與跑者速度。")}
+  ${step("04","明確溝通","使用「我接」、「二壘」、「我補位」、「中繼」等約定口令。")}
+  </div>`)+
+  panel("進階練習",`<div class="grid two">
+  ${card("tactics","⚾","六種守備情境","利用俯視動態圖理解所有守備員的配合。")}
+  ${card("firstperson","◉","第一視角移動","從球員角度練習走向補位目標。")}
+  </div>`);
+}
+function pathPage(){
+  return sectionHeader("path","依照能力選擇課程，減少不必要的重複，也不跳過必要基礎。")+
+  `<div class="grid two">
+  <section class="panel"><span class="tag">新隊員</span><h2>LEVEL 1｜基礎學習</h2>
+  <p>球場認識 → 基本規則 → 基本動作 → 守位與職責 → 10 題測驗 → 實體技能檢核</p>
+  <div class="actions">${BASIC_IDS.map(id=>`<a class="btn" href="#/${id}">${titleOf(id)}</a>`).join("")}</div></section>
+  <section class="panel"><span class="tag orange">舊隊員</span><h2>LEVEL 2｜戰術應用</h2>
+  <p>補位與戰術 → 守備情境動畫 → 第一視角 3D → 5 個情境測驗 → 實際溝通檢核</p>
+  <div class="actions">${ADV_IDS.map(id=>`<a class="btn" href="#/${id}">${titleOf(id)}</a>`).join("")}</div></section></div>`+
+  panel("建議的 60 分鐘教學安排",`<div class="steps">
+  ${step("10 分","課前預習","觀看所屬級別教材及動畫。")}
+  ${step("22 分","新隊員基礎訓練","守位辨識、傳接球與基本防守。")}
+  ${step("15 分","舊隊員情境訓練","補位、雙殺與中繼，並實際使用口令。")}
+  ${step("8 分","測驗與回饋","完成分級測驗，確認未達標項目。")}
+  ${step("5 分","整理與延伸","幹部記錄結果並安排補強。")}
+  </div>`);
+}
+
+/* ============== 六種守備情境 ============== */
+const BASE={
+  P:[480,350],C:[480,507],"1B":[610,357],"2B":[566,288],
+  "3B":[352,357],SS:[400,290],LF:[205,160],CF:[480,105],RF:[750,160]
+};
+const SCENES=[
+  {
+    title:"游擊滾地球與雙殺",subtitle:"一壘有人，評估二壘封殺",
+    notes:["觀察來球及一壘跑者","游擊手處理滾地球","先向二壘傳球取得封殺機會","再依時間判斷能否轉傳一壘"],
+    ball:[[0,480,490],[.33,399,314],[.58,480,239],[.9,620,357]],
+    moves:{SS:[[0,400,290],[.37,403,312]],"2B":[[0,566,288],[.55,480,242]],"1B":[[0,610,357],[.9,625,357]]},
+    runner:true
+  },
+  {
+    title:"投手補一壘",subtitle:"一壘手離壘，投手支援壘包",
+    notes:["來球往一壘側","一壘手離壘接球","投手往一壘補位並呼叫","一壘手傳給補位投手"],
+    ball:[[0,480,490],[.4,604,376],[.72,621,353],[1,623,353]],
+    moves:{"1B":[[0,610,357],[.4,603,375]],P:[[0,480,350],[.8,622,353]]}
+  },
+  {
+    title:"三壘側短打",subtitle:"前場處理及隊友補位",
+    notes:["打者短打到三壘側","三壘手前移處理","其他內野手依分工補位","評估最有把握的傳球目標"],
+    ball:[[0,480,490],[.4,390,428],[.8,610,357]],
+    moves:{"3B":[[0,352,357],[.5,393,422]],P:[[0,480,350],[.65,475,398]]}
+  },
+  {
+    title:"中外野安打與中繼",subtitle:"判斷跑者並建立回傳路線",
+    notes:["來球穿越內野","中外野手移動接球","內野手建立中繼位置","依跑者位置決定回傳壘包"],
+    ball:[[0,480,490],[.45,490,145],[.75,490,270],[1,620,357]],
+    moves:{CF:[[0,480,105],[.48,490,145]],SS:[[0,400,290],[.7,490,274]]},
+    runner:true
+  },
+  {
+    title:"外野飛球接殺",subtitle:"留意再觸壘及回傳",
+    notes:["外野手判斷高飛球","正確接殺擊出球","觀察跑者是否合法再觸壘","依情況回傳內野"],
+    ball:[[0,480,490],[.38,266,154],[.65,225,162],[1,350,357]],
+    moves:{LF:[[0,205,160],[.58,225,162]]}
+  },
+  {
+    title:"內野補位與傳球",subtitle:"接球、補位及封殺合作",
+    notes:["滾地球往二壘附近","二壘手向球移動","游擊手補進指定壘包","完成傳球並確認後續守位"],
+    ball:[[0,480,490],[.4,546,306],[.78,480,235]],
+    moves:{"2B":[[0,566,288],[.45,545,309]],SS:[[0,400,290],[.75,480,237]]}
   }
-
-  function renderSummary(role) {
-    const r = resultFor(role);
-    const modules = moduleStatus(role);
-
-    if (role === "new") {
-      return `
-        <div class="asm-grid">
-          ${statusCard(
-            "守備認知測驗",
-            r.knowledgePass,
-            `目前 ${r.knowledgeScore}/10 題，須至少 8 題正確`
-          )}
-
-          ${statusCard(
-            "基本動作檢核",
-            r.skillPass,
-            `目前 ${r.skillScore}/5 項，須至少 4 項且由幹部確認`
-          )}
-
-          ${statusCard(
-            "指定數位教材",
-            r.modulePass,
-            `完成 ${modules.done}/${modules.total} 個指定單元`
-          )}
-
-          ${statusCard(
-            "實體練習",
-            r.practicePass,
-            "至少完成 1 項相關練習，並有幹部確認紀錄"
-          )}
-        </div>
-      `;
+];
+let tactic={scene:0,t:0,playing:true,speed:1,last:0};
+function pathAt(list,t){
+  if(!list||!list.length)return [480,490];
+  if(t<=list[0][0])return list[0].slice(1);
+  for(let i=1;i<list.length;i++){
+    const a=list[i-1],b=list[i];
+    if(t<=b[0]){
+      const d=(t-a[0])/(b[0]-a[0]||1);
+      return [a[1]+(b[1]-a[1])*d,a[2]+(b[2]-a[2])*d];
     }
-
-    return `
-      <div class="asm-grid">
-        ${statusCard(
-          "攻防戰術與溝通",
-          r.scenarioPass,
-          `線上完整答對 ${r.onlineScore}/5 題；含現場溝通共通過 ${r.scenarioScore}/5 題，須至少 4 題`
-        )}
-
-        ${statusCard(
-          "幹部實作觀察",
-          r.verified,
-          "幹部須記錄實際演練中的溝通表現"
-        )}
-
-        ${statusCard(
-          "指定數位教材",
-          r.modulePass,
-          `完成 ${modules.done}/${modules.total} 個指定單元`
-        )}
-
-        ${statusCard(
-          "實體練習",
-          r.practicePass,
-          "至少完成 1 項相關戰術演練，並有幹部確認紀錄"
-        )}
-      </div>
-    `;
   }
-
-  function choiceButton(
-    section,
-    index,
-    value,
-    selected,
-    label,
-    field = ""
-  ) {
-    return `
-      <button
-        type="button"
-        class="asm-choice"
-        data-a-action="pick"
-        data-section="${section}"
-        data-index="${index}"
-        data-value="${value}"
-        data-field="${field}"
-        aria-pressed="${selected}"
-      >${escapeHTML(label)}</button>
-    `;
-  }
-
-  function renderNewQuiz() {
-    const score = newScore();
-
-    return `
-      <section class="asm-panel">
-        <h2>第一關｜守備位置與職責測驗</h2>
-
-        <p>
-          學習目標：正確辨認壘球場上的守備位置，
-          並說明各位置的基本職責。
-        </p>
-
-        <div class="asm-notice">
-          共 10 題，每題 10 分。
-          <strong>答對至少 8 題（80%）才算通過。</strong>
-          全部作答後，按下「提交測驗」即可看見詳解。
-        </div>
-
-        ${NEW_QUESTIONS.map((question, index) => {
-          const selected = state.newAnswers[index];
-
-          const correct =
-            selected === question.correct;
-
-          const explanation = state.newSubmitted
-            ? `
-              <div class="asm-answer ${correct ? "" : "bad"}">
-                <strong>${correct ? "✓ 答對" : "✕ 答錯"}</strong>
-                <div>
-                  正確答案：
-                  ${escapeHTML(question.options[question.correct])}
-                </div>
-                <div>${escapeHTML(question.why)}</div>
-              </div>
-            `
-            : "";
-
-          return `
-            <article class="asm-question">
-              <div class="asm-num">
-                QUESTION ${String(index + 1).padStart(2, "0")}
-              </div>
-
-              <h3>${escapeHTML(question.q)}</h3>
-
-              <div class="asm-choices">
-                ${question.options.map((option, optionIndex) =>
-                  choiceButton(
-                    "new",
-                    index,
-                    optionIndex,
-                    selected === optionIndex,
-                    `${"ABC"[optionIndex]}. ${option}`
-                  )
-                ).join("")}
-              </div>
-
-              ${explanation}
-            </article>
-          `;
-        }).join("")}
-
-        <div class="asm-btnrow">
-          <button
-            type="button"
-            class="asm-btn primary"
-            data-a-action="submit-new"
-          >
-            提交新隊員測驗
-          </button>
-        </div>
-
-        ${
-          state.newSubmitted
-            ? `
-              <div class="asm-result ${
-                score >= 8 ? "" : "wait"
-              }" aria-live="polite">
-                <h2>
-                  ${score >= 8 ? "✓ 認知測驗通過" : "認知測驗尚未通過"}
-                </h2>
-
-                <p>
-                  本次答對 ${score}/10 題，
-                  正確率 ${score * 10}%。
-                </p>
-
-                <p>
-                  ${
-                    score >= 8
-                      ? "已達到企劃書規定的認知學習目標。"
-                      : "請複習球場認識與守位職責，之後可修改答案並重新交卷。"
-                  }
-                </p>
-              </div>
-            `
-            : ""
-        }
-      </section>
-    `;
-  }
-
-  function renderNewSkills() {
-    return `
-      <section class="asm-panel">
-        <h2>第二關｜基本動作技能檢核</h2>
-
-        <p>
-          學習目標：能在指定練習情境中，
-          完成基本傳接球與守備動作。
-        </p>
-
-        <div class="asm-notice">
-          本項由幹部在實體練習時觀察。
-          共 5 項動作指標，
-          <strong>至少達成 4 項</strong>。
-          請勿僅憑線上觀看影片就勾選通過。
-        </div>
-
-        ${NEW_SKILLS.map((skill, index) => `
-          <label class="asm-checkrow">
-            <input
-              type="checkbox"
-              data-a-check="new-skill"
-              data-index="${index}"
-              ${state.newSkills[index] ? "checked" : ""}
-            >
-
-            <span>
-              <strong>
-                ${index + 1}. ${escapeHTML(skill.title)}
-              </strong>
-
-              <small>${escapeHTML(skill.detail)}</small>
-            </span>
-          </label>
-        `).join("")}
-
-        <p class="asm-small">
-          已達成
-          ${state.newSkills.filter(Boolean).length}
-          /5 項。
-        </p>
-      </section>
-    `;
-  }
-
-  function renderOldScenarios() {
-    const score = oldOnlineScore();
-    const complete = oldCompleteScore();
-
-    return `
-      <section class="asm-panel">
-        <h2>第一關｜攻防情境判斷與團隊溝通</h2>
-
-        <p>
-          學習目標：能依模擬比賽情境，
-          選擇適當戰術，並與隊友有效溝通。
-        </p>
-
-        <div class="asm-notice">
-          每個情境需同時符合三個條件：
-          <strong>
-            戰術選擇正確、溝通口令正確、
-            幹部確認實際溝通表現。
-          </strong>
-          5 個情境至少通過 4 個。
-        </div>
-
-        ${OLD_SCENARIOS.map((scene, index) => {
-          const decision = state.oldDecisions[index];
-          const call = state.oldCalls[index];
-
-          const correct =
-            oldOnlineCorrect(index);
-
-          const explanation = state.oldSubmitted
-            ? `
-              <div class="asm-answer ${correct ? "" : "bad"}">
-                <strong>
-                  ${
-                    correct
-                      ? "✓ 線上戰術與口令皆正確"
-                      : "✕ 尚未同時答對戰術與口令"
-                  }
-                </strong>
-
-                <div>
-                  正確戰術：
-                  ${escapeHTML(
-                    scene.decisions[scene.decisionCorrect]
-                  )}
-                </div>
-
-                <div>
-                  正確口令：
-                  ${escapeHTML(
-                    scene.calls[scene.callCorrect]
-                  )}
-                </div>
-
-                <div>${escapeHTML(scene.why)}</div>
-              </div>
-            `
-            : "";
-
-          return `
-            <article class="asm-question">
-
-              <div class="asm-num">
-                SCENARIO ${String(index + 1).padStart(2, "0")}
-              </div>
-
-              <h3>${escapeHTML(scene.title)}</h3>
-
-              <p>${escapeHTML(scene.description)}</p>
-
-              <hr class="asm-divider">
-
-              <h3>① 你會如何判斷與處理？</h3>
-
-              <div class="asm-choices">
-                ${scene.decisions.map((option, optionIndex) =>
-                  choiceButton(
-                    "old",
-                    index,
-                    optionIndex,
-                    decision === optionIndex,
-                    option,
-                    "decision"
-                  )
-                ).join("")}
-              </div>
-
-              <h3 style="margin-top:22px">
-                ② 此時應如何與隊友溝通？
-              </h3>
-
-              <div class="asm-choices">
-                ${scene.calls.map((option, optionIndex) =>
-                  choiceButton(
-                    "old",
-                    index,
-                    optionIndex,
-                    call === optionIndex,
-                    option,
-                    "call"
-                  )
-                ).join("")}
-              </div>
-
-              ${explanation}
-
-              <hr class="asm-divider">
-
-              <label class="asm-checkrow">
-                <input
-                  type="checkbox"
-                  data-a-check="old-observed"
-                  data-index="${index}"
-                  ${state.oldObserved[index] ? "checked" : ""}
-                >
-
-                <span>
-                  <strong>
-                    幹部現場檢核：
-                    已完成此情境的實際溝通
-                  </strong>
-
-                  <small>
-                    須在模擬演練中確實發出適當口令，
-                    並與隊友完成協作，才可勾選。
-                  </small>
-                </span>
-              </label>
-
-            </article>
-          `;
-        }).join("")}
-
-        <div class="asm-btnrow">
-          <button
-            type="button"
-            class="asm-btn primary"
-            data-a-action="submit-old"
-          >
-            提交舊隊員情境測驗
-          </button>
-        </div>
-
-        ${
-          state.oldSubmitted
-            ? `
-              <div class="asm-result ${
-                complete >= 4 ? "" : "wait"
-              }" aria-live="polite">
-                <h2>情境評量結果</h2>
-
-                <p>
-                  線上戰術與口令皆正確：
-                  ${score}/5 題。
-                </p>
-
-                <p>
-                  同時完成幹部實作觀察：
-                  ${complete}/5 題。
-                </p>
-
-                <p>
-                  ${
-                    complete >= 4
-                      ? "情境數量已達門檻，仍須完成幹部簽核、指定教材與實體練習。"
-                      : "目前尚未達到 4 個完整情境，請檢查錯誤題目與現場溝通紀錄。"
-                  }
-                </p>
-              </div>
-            `
-            : ""
-        }
-      </section>
-    `;
-  }
-
-  function renderModules(role) {
-    const modules = assignedModules(role);
-
-    return `
-      <section class="asm-panel">
-        <h2>
-          ${role === "new" ? "第三關" : "第二關"}
-          ｜指定數位教材
-        </h2>
-
-        <p>
-          必須完成所屬程度的全部指定單元。
-          請進入教材頁學習，再使用原網站的
-          「標記本單元完成」按鈕記錄。
-        </p>
-
-        <div style="margin-top:16px">
-          ${modules.map(([id, name]) => `
-            <div class="asm-module">
-              <a href="#/${id}">
-                ${escapeHTML(name)} →
-              </a>
-
-              <span class="asm-badge ${
-                completed.has(id) ? "pass" : ""
-              }">
-                ${
-                  completed.has(id)
-                    ? "✓ 已完成"
-                    : "尚未完成"
-                }
-              </span>
-            </div>
-          `).join("")}
-        </div>
-      </section>
-    `;
-  }
-
-  function renderPractice(role) {
-    return `
-      <section class="asm-panel">
-        <h2>
-          ${role === "new" ? "第四關" : "第三關"}
-          ｜實體練習與幹部確認
-        </h2>
-
-        <p>
-          企劃書要求將數位學習成果應用於實際訓練。
-          因此除了完成線上教材，也必須參與至少
-          一項對應的實體練習。
-        </p>
-
-        <label class="asm-checkrow">
-          <input
-            type="checkbox"
-            data-a-check="practice"
-            ${state.practice[role] ? "checked" : ""}
-          >
-
-          <span>
-            <strong>已完成至少 1 項對應實體練習</strong>
-
-            <small>
-              ${
-                role === "new"
-                  ? "例如：傳接球練習、滾地球接捕、守備站位練習。"
-                  : "例如：補位演練、雙殺配合、外野中繼、攻防情境模擬。"
-              }
-            </small>
-          </span>
-        </label>
-
-        <hr class="asm-divider">
-
-        <h3>檢核人員紀錄</h3>
-
-        <div class="asm-field">
-          <label for="asm-player-name">隊員姓名</label>
-
-          <input
-            id="asm-player-name"
-            type="text"
-            data-a-field="player"
-            placeholder="請輸入接受檢核的隊員姓名"
-            value="${escapeHTML(state.player[role])}"
-          >
-        </div>
-
-        <div class="asm-field">
-          <label for="asm-assessor-name">
-            幹部／教練姓名
-          </label>
-
-          <input
-            id="asm-assessor-name"
-            type="text"
-            data-a-field="assessor"
-            placeholder="請輸入實際觀察的幹部姓名"
-            value="${escapeHTML(state.assessor[role])}"
-          >
-        </div>
-
-        <div class="asm-btnrow">
-          <button
-            type="button"
-            class="asm-btn primary"
-            data-a-action="verify"
-          >
-            確認並儲存本次實作檢核
-          </button>
-
-          <button
-            type="button"
-            class="asm-btn"
-            data-a-action="export"
-          >
-            下載檢核紀錄 CSV
-          </button>
-        </div>
-
-        ${
-          state.verified[role]
-            ? `
-              <div class="asm-answer">
-                <strong>✓ 已記錄幹部確認</strong>
-
-                <div>
-                  檢核人員：
-                  ${escapeHTML(state.verified[role].name)}
-                </div>
-
-                <div>
-                  確認時間：
-                  ${escapeHTML(state.verified[role].time)}
-                </div>
-              </div>
-            `
-            : `
-              <p class="asm-small">
-                目前尚未儲存幹部確認紀錄。
-              </p>
-            `
-        }
-
-        <div class="asm-notice">
-          本版本的姓名與勾選紀錄只是瀏覽器內的
-          示範性電子紀錄，
-          <strong>尚未具備帳號驗證或電子簽章效力</strong>。
-          正式使用時，應由幹部登入後填寫，
-          並將成績保存到共用資料庫。
-        </div>
-      </section>
-    `;
-  }
-
-  function renderFinal(role) {
-    const r = resultFor(role);
-
-    return `
-      <section class="asm-result ${r.pass ? "" : "wait"}"
-        aria-live="polite">
-
-        <h2>
-          ${
-            r.pass
-              ? "✓ 已達成本級別全部檢核標準"
-              : "尚未完成本級別全部檢核"
-          }
-        </h2>
-
-        <p>
-          ${
-            r.pass
-              ? "本次線上測驗、實體技能或情境評量、指定教材及實體練習均達到平台設定門檻。"
-              : "請查看上方尚未達標的項目，完成補強後再重新檢核。"
-          }
-        </p>
-
-        ${
-          !r.pass
-            ? `
-              <div style="margin-top:14px">
-
-                ${
-                  role === "new" && !r.knowledgePass
-                    ? "<p>• 請複習守位與職責，再完成 10 題測驗。</p>"
-                    : ""
-                }
-
-                ${
-                  role === "new" && !r.skillPass
-                    ? "<p>• 需由幹部確認至少 4 項基本動作。</p>"
-                    : ""
-                }
-
-                ${
-                  role === "old" && !r.scenarioPass
-                    ? "<p>• 需完成至少 4 個戰術、口令與現場溝通皆達標的情境。</p>"
-                    : ""
-                }
-
-                ${
-                  !r.modulePass
-                    ? "<p>• 請完成所屬級別全部指定教材。</p>"
-                    : ""
-                }
-
-                ${
-                  !r.practicePass
-                    ? "<p>• 請完成至少 1 項實體練習，並取得幹部確認。</p>"
-                    : ""
-                }
-              </div>
-            `
-            : ""
-        }
-      </section>
-
-      <div class="asm-panel">
-        <h3>建議的補強學習</h3>
-
-        <div class="asm-btnrow">
-          ${
-            role === "new"
-              ? `
-                <a class="asm-btn" href="#/field">
-                  球場認識
-                </a>
-
-                <a class="asm-btn" href="#/positions">
-                  守位與職責
-                </a>
-
-                <a class="asm-btn" href="#/skills">
-                  基本動作
-                </a>
-              `
-              : `
-                <a class="asm-btn" href="#/coverage">
-                  補位戰術
-                </a>
-
-                <a class="asm-btn" href="#/tactics">
-                  守備動畫
-                </a>
-
-                <a class="asm-btn" href="#/firstperson">
-                  第一視角 3D
-                </a>
-              `
-          }
-        </div>
-      </div>
-    `;
-  }
-
-  /* =========================================================
-     七、整體畫面輸出
-  ========================================================= */
-
-  function renderAssessment() {
-    const root = document.getElementById(
-      "assessment-v3"
-    );
-
-    if (!root) return;
-
-    const role = state.role;
-
-    root.innerHTML = `
-      <section class="asm-panel">
-        <h2>選擇你的學習身分</h2>
-
-        <p>
-          系統會依據新隊員或舊隊員，
-          顯示不同的學習目標、測驗及通過標準。
-        </p>
-
-        <div class="asm-tabs">
-          <button
-            type="button"
-            class="asm-tab ${role === "new" ? "active" : ""}"
-            data-a-action="role"
-            data-value="new"
-            aria-pressed="${role === "new"}"
-          >
-            <strong>新隊員</strong>
-            <small>基礎認知＋動作技能檢核</small>
-          </button>
-
-          <button
-            type="button"
-            class="asm-tab ${role === "old" ? "active" : ""}"
-            data-a-action="role"
-            data-value="old"
-            aria-pressed="${role === "old"}"
-          >
-            <strong>舊隊員</strong>
-            <small>進階戰術＋團隊溝通檢核</small>
-          </button>
-        </div>
-
-        <h3>目前檢核進度</h3>
-
-        ${renderSummary(role)}
-      </section>
-
-      ${
-        role === "new"
-          ? renderNewQuiz() + renderNewSkills()
-          : renderOldScenarios()
-      }
-
-      ${renderModules(role)}
-
-      ${renderPractice(role)}
-
-      ${renderFinal(role)}
-
-      <div class="asm-btnrow">
-        <button
-          type="button"
-          class="asm-btn"
-          data-a-action="reset"
-        >
-          重新開始本級別檢核
-        </button>
-      </div>
-
-      <p class="asm-small">
-        檢核標準依照壘球數位學習企劃書設定。
-        本示範版的結果儲存在目前瀏覽器，
-        不會自動同步至其他隊員或幹部的裝置。
-      </p>
-    `;
-  }
-
-  /* =========================================================
-     八、操作功能
-  ========================================================= */
-
-  document.addEventListener("click", function (event) {
-    const button = event.target.closest(
-      "[data-a-action]"
-    );
-
-    if (
-      !button ||
-      !document.getElementById("assessment-v3")
-    ) {
-      return;
-    }
-
-    const action = button.dataset.aAction;
-    const role = state.role;
-
-    // 切換新／舊隊員
-    if (action === "role") {
-      const nextRole = button.dataset.value;
-
-      if (!["new", "old"].includes(nextRole)) {
-        return;
-      }
-
-      state.role = nextRole;
-      saveState();
-      renderAssessment();
-      return;
-    }
-
-    // 作答
-    if (action === "pick") {
-      const section = button.dataset.section;
-      const index = Number(button.dataset.index);
-      const value = Number(button.dataset.value);
-      const field = button.dataset.field;
-
-      if (section === "new") {
-        state.newAnswers[index] = value;
-        state.newSubmitted = false;
-      }
-
-      if (section === "old") {
-        if (field === "decision") {
-          state.oldDecisions[index] = value;
-        }
-
-        if (field === "call") {
-          state.oldCalls[index] = value;
-        }
-
-        state.oldSubmitted = false;
-      }
-
-      saveState();
-      renderAssessment();
-      return;
-    }
-
-    // 新隊員交卷
-    if (action === "submit-new") {
-      if (state.newAnswers.some(x => x === null)) {
-        alert("請先完成全部 10 題，再提交測驗。");
-        return;
-      }
-
-      state.newSubmitted = true;
-      saveState();
-      renderAssessment();
-      return;
-    }
-
-    // 舊隊員交卷
-    if (action === "submit-old") {
-      const incomplete =
-        state.oldDecisions.some(x => x === null) ||
-        state.oldCalls.some(x => x === null);
-
-      if (incomplete) {
-        alert(
-          "請先完成 5 個情境的戰術判斷與溝通口令。"
-        );
-        return;
-      }
-
-      state.oldSubmitted = true;
-      saveState();
-      renderAssessment();
-      return;
-    }
-
-    // 幹部確認
-    if (action === "verify") {
-      const player = state.player[role].trim();
-      const assessor = state.assessor[role].trim();
-
-      if (!player || !assessor) {
-        alert(
-          "請先填寫隊員姓名及實際觀察的幹部姓名。"
-        );
-        return;
-      }
-
-      state.verified[role] = {
-        player,
-        name: assessor,
-        time: new Date().toLocaleString("zh-TW")
-      };
-
-      saveState();
-      renderAssessment();
-      alert("已儲存本次幹部檢核紀錄。");
-      return;
-    }
-
-    // 匯出 CSV
-    if (action === "export") {
-      exportCSV(role);
-      return;
-    }
-
-    // 重設本級別
-    if (action === "reset") {
-      if (
-        !confirm(
-          "確定要清除本級別的測驗及實作檢核紀錄嗎？指定教材的完成紀錄不會被刪除。"
-        )
-      ) {
-        return;
-      }
-
-      if (role === "new") {
-        state.newAnswers = Array(10).fill(null);
-        state.newSubmitted = false;
-        state.newSkills = Array(5).fill(false);
-      } else {
-        state.oldDecisions = Array(5).fill(null);
-        state.oldCalls = Array(5).fill(null);
-        state.oldSubmitted = false;
-        state.oldObserved = Array(5).fill(false);
-      }
-
-      state.practice[role] = false;
-      state.verified[role] = null;
-      state.player[role] = "";
-      state.assessor[role] = "";
-
-      saveState();
-      renderAssessment();
-    }
+  return list[list.length-1].slice(1);
+}
+function drawPlayer(ctx,x,y,label,runner=false){
+  ctx.fillStyle="#092f2d55";ctx.beginPath();ctx.ellipse(x+3,y+15,16,7,0,0,Math.PI*2);ctx.fill();
+  const grad=ctx.createLinearGradient(x-13,y-20,x+14,y+16);
+  grad.addColorStop(0,runner?"#ffcf91":"#b3ecff");
+  grad.addColorStop(1,runner?"#b96540":"#2879ac");
+  ctx.fillStyle=grad;ctx.beginPath();ctx.roundRect(x-11,y-18,22,31,8);ctx.fill();
+  ctx.fillStyle="#f7d1a9";ctx.beginPath();ctx.arc(x,y-24,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#153a35";ctx.font="bold 12px system-ui";ctx.textAlign="center";
+  ctx.fillStyle="#0c302e";ctx.beginPath();ctx.roundRect(x-24,y-48,48,17,5);ctx.fill();
+  ctx.fillStyle="white";ctx.fillText(label,x,y-35);
+}
+function drawTactic(){
+  const cv=$("tacticCanvas");if(!cv)return;
+  const ctx=cv.getContext("2d"),W=960,H=560;
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#0e3137");bg.addColorStop(1,"#205a50");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#2d8567";ctx.beginPath();ctx.moveTo(480,504);ctx.lineTo(55,192);
+  ctx.quadraticCurveTo(480,-140,905,192);ctx.closePath();ctx.fill();
+  for(let i=0;i<11;i++){ctx.fillStyle=i%2?"#ffffff06":"#00000006";ctx.fillRect(i*96,0,48,530)}
+  ctx.fillStyle="#bb916f";ctx.beginPath();
+  ctx.moveTo(480,484);ctx.lineTo(624,358);ctx.lineTo(480,228);ctx.lineTo(336,358);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="#398f67";ctx.beginPath();
+  ctx.moveTo(480,464);ctx.lineTo(606,358);ctx.lineTo(480,248);ctx.lineTo(356,358);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#f6eac5";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(480,484);ctx.lineTo(624,358);ctx.lineTo(480,228);
+  ctx.lineTo(336,358);ctx.closePath();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(480,484);ctx.lineTo(62,192);ctx.moveTo(480,484);ctx.lineTo(899,192);ctx.stroke();
+  [[480,484],[624,358],[480,228],[336,358]].forEach(([x,y])=>{
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
+    ctx.fillStyle="#fff2d9";ctx.fillRect(-8,-8,16,16);ctx.restore();
   });
-
-  // 勾選實作觀察
-  document.addEventListener("change", function (event) {
-    const input = event.target.closest(
-      "[data-a-check]"
-    );
-
-    if (
-      !input ||
-      !document.getElementById("assessment-v3")
-    ) {
-      return;
-    }
-
-    const type = input.dataset.aCheck;
-    const index = Number(input.dataset.index);
-    const role = state.role;
-
-    if (type === "new-skill") {
-      state.newSkills[index] = input.checked;
-    }
-
-    if (type === "old-observed") {
-      state.oldObserved[index] = input.checked;
-    }
-
-    if (type === "practice") {
-      state.practice[role] = input.checked;
-    }
-
-    // 現場評量內容若改變，原確認紀錄作廢，
-    // 必須請幹部重新確認。
-    state.verified[role] = null;
-
-    saveState();
-    renderAssessment();
+  const s=SCENES[tactic.scene];
+  ctx.strokeStyle="#ffdf9b";ctx.lineWidth=3;ctx.setLineDash([9,7]);
+  ctx.beginPath();s.ball.forEach((p,i)=>i?ctx.lineTo(p[1],p[2]):ctx.moveTo(p[1],p[2]));ctx.stroke();ctx.setLineDash([]);
+  Object.entries(s.moves).forEach(([key,pts])=>{
+    ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[1],p[2]):ctx.moveTo(p[1],p[2]));
+    ctx.strokeStyle="#b7f4d7a8";ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);
   });
-
-  // 輸入姓名
-  document.addEventListener("input", function (event) {
-    const input = event.target.closest(
-      "[data-a-field]"
-    );
-
-    if (
-      !input ||
-      !document.getElementById("assessment-v3")
-    ) {
-      return;
-    }
-
-    const role = state.role;
-    const field = input.dataset.aField;
-
-    if (field === "player") {
-      state.player[role] = input.value;
-    }
-
-    if (field === "assessor") {
-      state.assessor[role] = input.value;
-    }
-
-    // 變更姓名後需重新確認
-    state.verified[role] = null;
-
-    saveState();
+  Object.entries(BASE).forEach(([name,at])=>{
+    const xy=s.moves[name]?pathAt(s.moves[name],tactic.t):at;
+    drawPlayer(ctx,xy[0],xy[1],name);
   });
-
-  /* =========================================================
-     九、匯出 CSV
-  ========================================================= */
-
-  function exportCSV(role) {
-    const r = resultFor(role);
-    const modules = moduleStatus(role);
-
-    const rows = [
-      ["欄位", "結果"],
-      ["隊員身分", role === "new" ? "新隊員" : "舊隊員"],
-      ["隊員姓名", state.player[role]],
-      ["檢核幹部", state.assessor[role]],
-      ["指定教材完成", `${modules.done}/${modules.total}`],
-      [
-        "實體練習",
-        state.practice[role] ? "已完成" : "未完成"
-      ],
-      [
-        "幹部確認時間",
-        state.verified[role]?.time || "尚未確認"
-      ]
-    ];
-
-    if (role === "new") {
-      rows.push(
-        ["認知測驗成績", `${r.knowledgeScore}/10`],
-        ["認知測驗通過", r.knowledgePass ? "是" : "否"],
-        ["動作技能成績", `${r.skillScore}/5`],
-        ["動作技能通過", r.skillPass ? "是" : "否"]
-      );
-    } else {
-      rows.push(
-        ["線上戰術與口令", `${r.onlineScore}/5`],
-        ["完整情境通過", `${r.scenarioScore}/5`],
-        ["情境評量通過", r.scenarioPass ? "是" : "否"]
-      );
-    }
-
-    rows.push(
-      ["最終結果", r.pass ? "全部達標" : "尚未全部達標"]
-    );
-
-    // 處理 CSV 特殊字元及試算表公式注入風險
-    const csv = rows.map(row =>
-      row.map(value => {
-        let text = String(value ?? "");
-
-        if (/^[\s]*[=+\-@]/.test(text)) {
-          text = "'" + text;
-        }
-
-        return '"' + text.replace(/"/g, '""') + '"';
-      }).join(",")
-    ).join("\r\n");
-
-    const blob = new Blob(
-      ["\uFEFF", csv],
-      { type: "text/csv;charset=utf-8;" }
-    );
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download =
-      `壘球檢核_${role === "new" ? "新隊員" : "舊隊員"}_${new Date().toISOString().slice(0, 10)}.csv`;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(
-      () => URL.revokeObjectURL(url),
-      1000
-    );
+  if(s.runner)drawPlayer(ctx,623,377,"跑者",true);
+  const ball=pathAt(s.ball,tactic.t);
+  ctx.shadowColor="#fff9d5";ctx.shadowBlur=18;ctx.fillStyle="#fff3cd";
+  ctx.beginPath();ctx.arc(ball[0],ball[1],8,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle="#d9f4e6";ctx.font="bold 16px system-ui";ctx.textAlign="left";
+  ctx.fillText("SOFTBALL LAB  /  DEFENSE SIMULATION",25,35);
+  const phase=Math.min(3,Math.floor(tactic.t*4));
+  const caption=$("sceneCaption");
+  if(caption)caption.textContent=`${phase+1} / 4｜${s.notes[phase]}`;
+  const seek=$("tacticSeek");if(seek)seek.value=Math.round(tactic.t*100);
+  const play=$("tacticPlay");if(play)play.textContent=tactic.playing?"暫停動畫":"播放動畫";
+}
+function tickTactic(now){
+  if(currentPage!=="tactics")return;
+  const delta=tactic.last?Math.min(100,now-tactic.last):0;tactic.last=now;
+  if(tactic.playing){
+    tactic.t+=delta/7500*tactic.speed;
+    if(tactic.t>=1){tactic.t=1;tactic.playing=false}
   }
+  drawTactic();
+  if(tactic.playing)frameID=requestAnimationFrame(tickTactic);
+}
+function startTactic(){cancelAnimationFrame(frameID);tactic.last=0;frameID=requestAnimationFrame(tickTactic)}
+function tacticsPage(){
+  return sectionHeader("tactics","使用有立體感的示意球場，理解接球、補位、傳球與團隊配合。")+
+  target("能依球路與跑者狀態，描述各階段守備員的移動、傳球與溝通。")+
+  panel("六種守備情境",`<p>選擇情境後可播放、暫停、拖曳時間軸或逐步觀察。所有標示使用繁體中文。</p>
+  <div class="scenario-tabs">${SCENES.map((s,i)=>`<button data-act="scene" data-idx="${i}" class="${tactic.scene===i?"active":""}">
+    ${String(i+1).padStart(2,"0")}　${s.title}<small>${s.subtitle}</small></button>`).join("")}</div>
+  <div class="animation-shell">
+    <canvas id="tacticCanvas" width="960" height="560" aria-label="壘球守備情境示意動畫"></canvas>
+    <div class="animation-bar">
+      <button id="tacticPlay" data-act="tactic-play">暫停動畫</button>
+      <button data-act="tactic-prev">◀ 上一步</button>
+      <button data-act="tactic-next">下一步 ▶</button>
+      <button data-act="tactic-reset">↻ 重播</button>
+      <input id="tacticSeek" type="range" min="0" max="100" value="0" aria-label="動畫進度">
+    </div>
+    <div id="sceneCaption" class="scene-caption" aria-live="polite"></div>
+  </div>`)+
+  panel("觀看重點",`<div class="steps">
+  ${step("1","球往哪裡？","先判斷來球與最適合處理的守備員。")}
+  ${step("2","誰必須移動？","除了接球者，還要觀察補位與中繼。")}
+  ${step("3","要傳到哪裡？","同時注意跑者、出局數與傳球時間。")}
+  ${step("4","使用什麼口令？","每一種戰術都要練習明確的團隊溝通。")}
+  </div><a href="#/assessment" class="btn primary" style="margin-top:15px">前往情境評量</a>`);
+}
 
-  /* =========================================================
-     十、修正守備動畫中文字亂碼
+/* ============== 第一視角 3D 感球場 ============== */
+const WORLD={
+  home:[0,0],first:[20,20],second:[0,40],third:[-20,20],
+  pitcher:[0,20],shortstop:[-11,31],secondman:[11,31],
+  left:[-37,69],center:[0,78],right:[37,69]
+};
+const FP_MODES={
+  explore:{name:"自由探索",start:[0,-7],yaw:0,target:null,help:"使用 WASD 移動，滑鼠左右拖曳轉向。"},
+  cover:{name:"投手補一壘",start:[0,15],yaw:.75,target:[20,20],help:"你是投手，請移動到一壘完成補位。"},
+  double:{name:"游擊手雙殺",start:[-13,30],yaw:.8,target:[0,40],help:"請往二壘移動，觀察封殺位置。"},
+  relay:{name:"外野中繼回傳",start:[0,67],yaw:Math.PI,target:[0,51],help:"你在中外野，請往內野中繼標記移動。"}
+};
+let fp={x:0,z:-7,yaw:0,mode:"explore",keys:new Set(),last:0,drag:null};
+function resetFP(mode){
+  fp.mode=mode;fp.x=FP_MODES[mode].start[0];fp.z=FP_MODES[mode].start[1];
+  fp.yaw=FP_MODES[mode].yaw;fp.keys.clear();fp.last=0;
+  const result=$("fpResult");if(result)result.textContent=FP_MODES[mode].help;
+}
+function projected(x,h,z){
+  const cv=$("fpCanvas");if(!cv)return null;
+  const dx=x-fp.x,dz=z-fp.z;
+  const forward=dx*Math.sin(fp.yaw)+dz*Math.cos(fp.yaw);
+  if(forward<=.35)return null;
+  const right=dx*Math.cos(fp.yaw)-dz*Math.sin(fp.yaw);
+  const scale=650/forward;
+  return {x:cv.width/2+right*scale,y:cv.height*.46+(1.65-h)*scale,z:forward,scale};
+}
+function lineWorld(ctx,a,b,color,width=2){
+  const p=projected(a[0],a[1],a[2]),q=projected(b[0],b[1],b[2]);
+  if(!p||!q)return;
+  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+}
+function paintFP(){
+  const cv=$("fpCanvas");if(!cv)return;
+  const ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+  const sky=ctx.createLinearGradient(0,0,0,H*.5);
+  sky.addColorStop(0,"#a8d9df");sky.addColorStop(1,"#e2f4e7");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*.46);
+  const ground=ctx.createLinearGradient(0,H*.46,0,H);
+  ground.addColorStop(0,"#479d70");ground.addColorStop(1,"#205f45");
+  ctx.fillStyle=ground;ctx.fillRect(0,H*.46,W,H);
+  for(let i=-80;i<=80;i+=10)lineWorld(ctx,[i,0,-15],[i,0,130],"#d8f7d016",1);
+  for(let z=0;z<=130;z+=10)lineWorld(ctx,[-100,0,z],[100,0,z],"#d8f7d016",1);
+  const pts=[[0,0,0],[20,0,20],[0,0,40],[-20,0,20],[0,0,0]];
+  for(let i=1;i<pts.length;i++)lineWorld(ctx,pts[i-1],pts[i],"#fceaca",4);
+  lineWorld(ctx,[0,0,0],[-95,0,95],"#fff6d188",3);
+  lineWorld(ctx,[0,0,0],[95,0,95],"#fff6d188",3);
+  for(const key of ["home","first","second","third"]){
+    const [x,z]=WORLD[key],p=projected(x,0,z);
+    if(!p)continue;
+    const size=Math.min(35,Math.max(3,8*p.scale/35));
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.PI/4);
+    ctx.fillStyle="#fff4d9";ctx.fillRect(-size/2,-size/2,size,size);ctx.restore();
+  }
+  const labels={pitcher:"投手",shortstop:"游擊",secondman:"二壘手",left:"左外野",center:"中外野",right:"右外野"};
+  const people=Object.entries(labels).map(([key,name])=>{
+    const [x,z]=WORLD[key];return {name,x,z,p:projected(x,0,z)};
+  }).filter(x=>x.p).sort((a,b)=>b.p.z-a.p.z);
+  for(const person of people){
+    const {p,name}=person;
+    const h=Math.min(175,Math.max(10,1.65*p.scale));
+    const w=h*.29;
+    ctx.fillStyle="#143b3580";ctx.beginPath();
+    ctx.ellipse(p.x,p.y,w*.9,Math.max(3,w*.23),0,0,Math.PI*2);ctx.fill();
+    const g=ctx.createLinearGradient(p.x-w,p.y-h,p.x+w,p.y);
+    g.addColorStop(0,"#b6eeff");g.addColorStop(1,"#287caa");
+    ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(p.x-w/2,p.y-h*.77,w,h*.68,Math.max(3,w*.3));ctx.fill();
+    ctx.fillStyle="#f0bc91";ctx.beginPath();ctx.arc(p.x,p.y-h*.87,w*.32,0,Math.PI*2);ctx.fill();
+    if(h>22){ctx.font="bold "+Math.max(10,Math.min(17,h*.14))+"px system-ui";
+      ctx.textAlign="center";ctx.fillStyle="#163b35";ctx.fillText(name,p.x+1,p.y-h-10);
+      ctx.fillStyle="white";ctx.fillText(name,p.x,p.y-h-12);}
+  }
+  const target=FP_MODES[fp.mode].target;
+  if(target){
+    const p=projected(target[0],0,target[1]);
+    if(p){const size=Math.min(75,Math.max(7,p.scale*.7));ctx.strokeStyle="#ffe895";ctx.lineWidth=4;
+      ctx.beginPath();ctx.ellipse(p.x,p.y,size,size*.25,0,0,Math.PI*2);ctx.stroke();
+      ctx.textAlign="center";ctx.font="bold 18px system-ui";ctx.fillStyle="#fff8cb";
+      ctx.fillText("目標位置",p.x,p.y-size*.5-10);}
+  }
+  ctx.strokeStyle="#fff7db";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(W/2-9,H/2);ctx.lineTo(W/2+9,H/2);
+  ctx.moveTo(W/2,H/2-9);ctx.lineTo(W/2,H/2+9);ctx.stroke();
+  const loc=$("fpLocation");if(loc)loc.textContent=`座標 (${fp.x.toFixed(0)}, ${fp.z.toFixed(0)}) ｜視角 ${((fp.yaw*180/Math.PI)%360+360).toFixed(0)}°`;
+}
+function moveFP(delta){
+  let forward=0,side=0;
+  if(fp.keys.has("w")||fp.keys.has("ArrowUp"))forward+=1;
+  if(fp.keys.has("s")||fp.keys.has("ArrowDown"))forward-=1;
+  if(fp.keys.has("a")||fp.keys.has("ArrowLeft"))side-=1;
+  if(fp.keys.has("d")||fp.keys.has("ArrowRight"))side+=1;
+  if(fp.keys.has("q"))fp.yaw-=delta*1.5;
+  if(fp.keys.has("e"))fp.yaw+=delta*1.5;
+  const magnitude=Math.max(1,Math.hypot(forward,side));
+  fp.x+=(Math.sin(fp.yaw)*forward+Math.cos(fp.yaw)*side)*delta*12/magnitude;
+  fp.z+=(Math.cos(fp.yaw)*forward-Math.sin(fp.yaw)*side)*delta*12/magnitude;
+  fp.x=Math.max(-90,Math.min(90,fp.x));
+  fp.z=Math.max(-15,Math.min(125,fp.z));
+}
+function tickFP(now){
+  if(currentPage!=="firstperson")return;
+  const dt=fp.last?Math.min(.05,(now-fp.last)/1000):0;fp.last=now;
+  moveFP(dt);paintFP();
+  frameID=requestAnimationFrame(tickFP);
+}
+function checkFP(){
+  const target=FP_MODES[fp.mode].target;
+  const result=$("fpResult");if(!result)return;
+  if(!target){result.textContent="自由探索中。請切換至指定任務練習補位。";return}
+  const distance=Math.hypot(fp.x-target[0],fp.z-target[1]);
+  result.textContent=distance<5
+    ?"✓ 已到達目標位置！你可以返回守備動畫，觀察完整團隊動線。"
+    :`距離目標約 ${distance.toFixed(1)} 個示意單位，請繼續移動。`;
+}
+function firstpersonPage(){
+  return sectionHeader("firstperson","在簡化的立體球場中自由移動，從球員角度認識壘包與補位方向。")+
+  target("從球員第一視角辨認球場方向，並完成指定的移動與補位任務。")+
+  panel("互動式第一視角球場",`<div class="notice">WASD／方向鍵移動；拖曳滑鼠或手指轉向；Q/E 旋轉。手機可使用方向按鈕。圖形與尺寸為教學示意。</div>
+    <div class="form-row"><label for="fpMode">練習模式：</label>
+    <select id="fpMode">${Object.entries(FP_MODES).map(([key,v])=>`<option value="${key}" ${fp.mode===key?"selected":""}>${v.name}</option>`).join("")}</select>
+    <button class="btn" data-act="fp-reset">重設位置</button></div>
+    <div class="animation-shell">
+    <canvas id="fpCanvas" width="960" height="540" tabindex="0" aria-label="可以移動的第一視角壘球場"></canvas>
+    <div class="fp-hud"><span id="fpLocation"></span></div></div>
+    <div class="fp-touch">
+      <button data-move="a" aria-label="向左移動">←</button>
+      <button data-move="w" aria-label="向前移動">↑</button>
+      <button data-move="s" aria-label="向後移動">↓</button>
+      <button data-move="d" aria-label="向右移動">→</button>
+      <button data-move="q" aria-label="向左轉">↶</button>
+      <button data-move="e" aria-label="向右轉">↷</button>
+      <button data-act="fp-check">檢查目標</button>
+    </div><div class="target" id="fpResult">${FP_MODES[fp.mode].help}</div>`)+
+  panel("觀察與反思",`<p>第一視角強調球員自己的移動方向；若需要觀察其他守備員、球路與傳球順序，請切換至守備情境動畫。</p>
+  <a class="btn" href="#/tactics">返回守備動畫</a>`);
+}
 
-     原始程式使用：
-       f.srcdoc = atob(TACTICS_EMBED);
+/* ============== 評量題庫 ============== */
+const BASIC_Q=[
+  ["負責接投手投球及本壘附近守備的是誰？",["捕手","二壘手","左外野手"],0,"捕手負責接捕投球，也要處理本壘附近的守備。"],
+  ["二、三壘之間的內野區域通常由誰主要負責？",["右外野手","游擊手","捕手"],1,"游擊手通常處理二、三壘之間的來球。"],
+  ["一壘附近封殺與接傳球，常由誰負責？",["一壘手","三壘手","左外野手"],0,"一壘手接傳球完成封殺是常見工作。"],
+  ["主要守備中外野並支援兩側外野的是誰？",["捕手","投手","中外野手"],2,"中外野手需要判斷大範圍來球並協助溝通。"],
+  ["從投手板附近開始投球的是誰？",["投手","游擊手","右外野手"],0,"投手也需要處理投手周邊的來球。"],
+  ["二壘附近封殺及雙殺轉傳常由誰參與？",["左外野手","二壘手","捕手"],1,"二壘手需參與封殺、轉傳與補位。"],
+  ["三壘側快速滾地球與部分短打通常由誰處理？",["三壘手","中外野手","一壘手"],0,"三壘手要能快速反應三壘側來球。"],
+  ["左外野方向的飛球通常由誰優先判斷接捕？",["投手","左外野手","一壘手"],1,"左外野手主要負責左外野區域。"],
+  ["球回傳本壘、跑者可能得分時，誰通常負責本壘接球守備？",["捕手","二壘手","游擊手"],0,"捕手通常負責本壘附近守備與接球。"],
+  ["一壘手離壘處理來球時，誰可能依戰術補一壘？",["投手","打者","觀眾"],0,"投手可依球路及團隊分工補一壘。"]
+];
+const SKILL_ITEMS=[
+  ["準備姿勢","保持適當重心、膝蓋微彎，能隨時啟動。"],
+  ["滾地球接捕","移動至來球路線，降低手套並穩定接球。"],
+  ["基本接球","能追蹤來球並以正確手套動作接住。"],
+  ["基本傳球","能朝目標跨步並控制傳球方向。"],
+  ["恢復守備","動作結束後保持平衡，回到準備位置。"]
+];
+const ADV_Q=[
+  {
+    title:"一壘有人，游擊方向滾地球",
+    d:["依球路優先嘗試二壘封殺，再評估雙殺","所有人都往球跑","直接傳本壘，不需觀察跑者"],a:0,
+    c:["不用喊","二壘！二壘！","不要接球！"],b:1,
+    why:"前位跑者受迫進限制，二壘可能有封殺機會，能否雙殺仍須看傳球時間。"
+  },
+  {
+    title:"一壘手離壘處理滾地球",
+    d:["其他隊友不需要移動","投手依球路向一壘補位","所有人退回休息區"],a:1,
+    c:["我補一壘！傳這裡！","隨便傳！","大家不要動！"],b:0,
+    why:"補位讓接球員有明確傳球目標，投手需視球路協助一壘。"
+  },
+  {
+    title:"中外野安打，跑者可能推進",
+    d:["隨意長傳","所有人追到外野","觀察跑者，以中繼配合回傳"],a:2,
+    c:["不用說話","中繼！看跑者！","球不要傳！"],b:1,
+    why:"中繼站位與口令可讓回傳更有效率。"
+  },
+  {
+    title:"三壘有人，外野飛球可能接殺",
+    d:["先觀察接殺、再觸壘及推進機會","不看球直接跑","可不依序跑壘"],a:0,
+    c:["大家都離場","直接衝，不用看！","接殺！確認回壘後再判斷！"],b:2,
+    why:"飛球接殺後，跑者推進必須符合再觸壘要求。"
+  },
+  {
+    title:"三壘側短打，三壘手向前接球",
+    d:["所有守備員追同一顆球","由接球員處理，其他人依分工補位","等跑者到壘後才反應"],a:1,
+    c:["我接！隊友補位！","不用溝通","全部站著不動"],b:0,
+    why:"短打守備需要分工與溝通，傳球目標仍依跑者與球路決定。"
+  }
+];
 
-     atob() 產生的字串不是正確解碼的 UTF-8，
-     因此中文會變成亂碼。
+/* ============== 評量計分與介面 ============== */
+function basicScore(p){return BASIC_Q.reduce((s,q,i)=>s+(p.basicAnswers[i]===q[2]?1:0),0)}
+function advOnline(p,i){return p.advancedDecisions[i]===ADV_Q[i].a&&p.advancedCalls[i]===ADV_Q[i].b}
+function advScore(p){return ADV_Q.reduce((s,q,i)=>s+(p.advancedSubmitted&&advOnline(p,i)&&p.observed[i]?1:0),0)}
+function moduleList(p){return p.role==="new"?BASIC_IDS:ADV_IDS}
+function evaluation(p){
+  const modules=moduleList(p),done=modules.filter(id=>p.completed.includes(id)).length;
+  const modulePass=done===modules.length,approved=!!p.approval;
+  const practicePass=approved&&p.practice&&!!p.drill;
+  if(p.role==="new"){
+    const knowledge=basicScore(p),skill=p.skills.filter(Boolean).length;
+    const testPass=p.basicSubmitted&&knowledge>=8,skillPass=approved&&skill>=4;
+    return {knowledge,skill,done,total:modules.length,testPass,skillPass,modulePass,practicePass,
+      pass:testPass&&skillPass&&modulePass&&practicePass};
+  }
+  const online=ADV_Q.filter((q,i)=>advOnline(p,i)).length,scenario=advScore(p);
+  const testPass=p.advancedSubmitted&&scenario>=4&&approved;
+  return {online,scenario,done,total:modules.length,testPass,modulePass,practicePass,
+    pass:testPass&&modulePass&&practicePass};
+}
+function badge(ok){return `<span class="${ok?"pass":"fail"}">${ok?"✓ 已達標":"尚未達標"}</span>`}
+function metric(name,ok,description){
+  return `<div class="metric">${badge(ok)}<strong>${name}</strong><small>${description}</small></div>`;
+}
+function opts(p,i,which,list,selected){
+  return `<div class="opts">${list.map((text,n)=>
+    `<button class="opt ${selected===n?"selected":""}" data-act="answer" data-which="${which}"
+      data-idx="${i}" data-choice="${n}" aria-pressed="${selected===n}">${"ABC"[n]}. ${safe(text)}</button>`
+  ).join("")}</div>`;
+}
+function basicQuiz(p){
+  return panel("第一關｜守備位置與職責測驗",`
+    <p>學習目標：能正確辨識守備位置並說明基本職責。10 題至少答對 8 題（80%）為通過。</p>
+    ${BASIC_Q.map((q,i)=>`<div class="quiz"><span class="eyebrow">QUESTION ${i+1} / 10</span>
+    <h3>${i+1}. ${q[0]}</h3>${opts(p,i,"basic",q[1],p.basicAnswers[i])}
+    ${p.basicSubmitted?`<div class="answer ${p.basicAnswers[i]===q[2]?"":"bad"}">
+      ${p.basicAnswers[i]===q[2]?"✓ 答對":"✕ 答錯"}。
+      正確答案：${q[1][q[2]]}。${q[3]}</div>`:""}</div>`).join("")}
+    <button class="btn primary" data-act="submit-basic">提交 10 題測驗</button>
+    ${p.basicSubmitted?`<div class="result ${basicScore(p)<8?"pending":""}"><h2>${basicScore(p)>=8?"✓ 認知測驗通過":"認知測驗未達標"}</h2>
+      <p>答對 ${basicScore(p)}/10 題，正確率 ${basicScore(p)*10}%。</p></div>`:""}`);
+}
+function skillQuiz(p){
+  return panel("第二關｜基本動作檢核",`<p>由幹部在實體練習時觀察。五項技能至少四項達成，且必須記錄幹部確認。</p>
+    <div class="notice">以下勾選為實作觀察紀錄，不是隊員觀看影片後的自我認證。</div>
+    ${SKILL_ITEMS.map((item,i)=>`<label class="checkrow">
+      <input type="checkbox" data-check="skill" data-idx="${i}" ${p.skills[i]?"checked":""}>
+      <span><strong>${i+1}. ${item[0]}</strong><small>${item[1]}</small></span></label>`).join("")}
+    <p class="muted">目前達成：${p.skills.filter(Boolean).length}/5 項。</p>`);
+}
+function advancedQuiz(p){
+  return panel("第一關｜攻防情境判斷與團隊溝通",`
+    <p>每一情境需同時具備：戰術判斷正確、溝通口令正確，以及幹部確認實際溝通表現。5 個情境至少完成 4 個。</p>
+    ${ADV_Q.map((q,i)=>`<div class="quiz">
+      <span class="eyebrow">SCENARIO ${i+1} / 5</span>
+      <h3>${i+1}. ${q.title}</h3>
+      <p><strong>① 你會選擇哪一種戰術？</strong></p>
+      ${opts(p,i,"advanced-decision",q.d,p.advancedDecisions[i])}
+      <p style="margin-top:18px"><strong>② 應該使用什麼口令？</strong></p>
+      ${opts(p,i,"advanced-call",q.c,p.advancedCalls[i])}
+      ${p.advancedSubmitted?`<div class="answer ${advOnline(p,i)?"":"bad"}">
+        ${advOnline(p,i)?"✓ 線上判斷正確":"✕ 尚未同時答對戰術與口令"}。
+        ${q.why}<div>正確戰術：${q.d[q.a]}</div><div>正確口令：${q.c[q.b]}</div></div>`:""}
+      <label class="checkrow"><input type="checkbox" data-check="observed" data-idx="${i}" ${p.observed[i]?"checked":""}>
+        <span><strong>幹部現場檢核：已完成此情境的實際團隊溝通</strong>
+        <small>須在模擬演練中確實發出適當口令並完成協作。</small></span></label>
+    </div>`).join("")}
+    <button class="btn primary" data-act="submit-advanced">提交五個情境測驗</button>
+    ${p.advancedSubmitted?`<div class="result ${advScore(p)<4?"pending":""}">
+      <h2>情境評量結果</h2>
+      <p>線上戰術與口令正確：${ADV_Q.filter((q,i)=>advOnline(p,i)).length}/5。
+      同時有現場溝通紀錄：${advScore(p)}/5。通過門檻為 4 個完整情境，並需幹部確認。</p></div>`:""}`);
+}
+function createToolbar(){
+  const p=player();
+  return `<section class="panel"><h2>隊員資料與檢核身分</h2>
+    <p>請先建立隊員資料，才能獨立保存每人的學習與評量進度。</p>
+    <div class="form-row">
+      <label for="newName">新增隊員：</label>
+      <input id="newName" placeholder="輸入隊員姓名" maxlength="40">
+      <select id="newRole"><option value="new">新隊員</option><option value="old">舊隊員</option></select>
+      <button class="btn primary" data-act="add-player">建立隊員</button>
+    </div>
+    ${database.players.length?`<div class="form-row"><label for="profileSwitch">目前檢核：</label>
+    <select id="profileSwitch">${database.players.map(x=>
+      `<option value="${safe(x.id)}" ${p&&x.id===p.id?"selected":""}>${safe(x.name)}｜${x.role==="new"?"新隊員":"舊隊員"}</option>`
+    ).join("")}</select></div>`:""}
+    ${p?`<p class="muted">目前使用：${safe(p.name)}（${p.role==="new"?"新隊員":"舊隊員"}）。不同隊員的紀錄互相獨立。</p>`:""}
+  </section>`;
+}
+function modulePanel(p){
+  return panel("指定數位教材完成情況",`<p>完成指定教材後，請回到單元頁按下「標記完成」。必須完成全部指定單元。</p>
+  ${moduleList(p).map(id=>`<div class="module-row"><a href="#/${id}">${titleOf(id)} →</a>
+  ${badge(p.completed.includes(id))}</div>`).join("")}`);
+}
+function coachPanel(p){
+  return panel("實體訓練與幹部確認",`
+    <p>至少完成一項與所學教材對應的實體練習。實際技能或溝通表現仍須由幹部觀察。</p>
+    <label class="checkrow"><input type="checkbox" data-check="practice" ${p.practice?"checked":""}>
+      <span><strong>已完成至少一項對應實體練習</strong><small>請由實際觀察者勾選。</small></span></label>
+    <label style="display:block;margin-top:14px;font-size:13px;font-weight:800" for="drillType">實體練習類型</label>
+    <select class="field-input" id="drillType" data-select="drill">
+      <option value="">請選擇已完成的訓練</option>
+      ${(p.role==="new"?["基本傳接球","滾地球接捕","守備站位"]:["雙殺配合","一壘補位","外野中繼回傳","攻防情境演練"]).map(x=>
+        `<option value="${x}" ${p.drill===x?"selected":""}>${x}</option>`).join("")}
+    </select>
+    <label style="display:block;margin-top:14px;font-size:13px;font-weight:800" for="coachName">幹部／教練姓名</label>
+    <input class="field-input" id="coachName" data-input="coach" maxlength="50"
+       placeholder="請由實際觀察人員填寫" value="${safe(p.coachName)}">
+    <div class="actions"><button class="btn primary" data-act="verify-coach">確認並儲存實作檢核</button>
+      <button class="btn" data-act="export">匯出全隊 CSV</button></div>
+    ${p.approval?`<div class="answer"><strong>✓ 幹部紀錄已儲存</strong>
+      <div>檢核人員：${safe(p.approval.name)}</div><div>時間：${safe(p.approval.time)}</div></div>`:""}
+    <div class="notice">此靜態網站尚未提供正式登入或電子簽章，姓名與勾選是示範性紀錄。
+    正式隊務使用須由幹部登入後驗證，並同步至安全的資料庫。</div>`);
+}
+function assessmentPage(){
+  let html=sectionHeader("assessment","依照企劃書教學目標，進行新舊隊員差異化學習檢核。")+
+    target("從認知測驗、實體技能、戰術溝通、指定教材及實體練習，確認學習成果。")+
+    createToolbar();
+  const p=player();
+  if(!p)return html+panel("請先建立隊員資料",`<p>輸入姓名並選擇新隊員或舊隊員，系統就會顯示該級別的評量及學習標準。</p>`);
+  const r=evaluation(p);
+  html+=panel(`${safe(p.name)}｜檢核總覽`,`<div class="metrics">
+    ${p.role==="new"?
+      metric("守位與職責測驗",r.testPass,`正確 ${r.knowledge}/10 題，通過門檻 8 題`)+
+      metric("基本動作檢核",r.skillPass,`達成 ${r.skill}/5 項，通過門檻 4 項及幹部確認`):
+      metric("戰術與團隊溝通",r.testPass,`完整通過 ${r.scenario}/5 情境，門檻 4 個`)+
+      metric("幹部實作確認",!!p.approval,"需有實際觀察及確認紀錄")}
+    ${metric("指定數位教材",r.modulePass,`已完成 ${r.done}/${r.total} 個單元`)}
+    ${metric("對應實體練習",r.practicePass,"至少一項已完成並由幹部確認")}
+    </div>`);
+  html+=p.role==="new"?basicQuiz(p)+skillQuiz(p):advancedQuiz(p);
+  html+=modulePanel(p)+coachPanel(p);
+  html+=`<div class="result ${r.pass?"":"pending"}" aria-live="polite">
+    <h2>${r.pass?"✓ 已達成本級別全部學習目標":"尚未達成全部檢核標準"}</h2>
+    <p>${r.pass?"測驗、實體技能或情境評量、指定教材及實體練習均符合通過條件。":
+      "請查看上方尚未達標的項目，補強後重新測驗或安排實體檢核。"}</p>
+    </div>
+    <div class="actions"><button class="btn" data-act="reset-assessment">重新開始本隊員評量</button>
+    <a href="#/path" class="btn">查看學習路徑</a></div>`;
+  return html;
+}
 
-     改用 TextDecoder 解碼 UTF-8。
-  ========================================================= */
-
-  window.embedTactics = function embedTacticsUTF8() {
-    const frame = document.getElementById(
-      "tactic-frame"
-    );
-
-    if (!frame) return;
-
-    try {
-      const binary = atob(TACTICS_EMBED);
-
-      const bytes = Uint8Array.from(
-        binary,
-        character => character.charCodeAt(0)
-      );
-
-      frame.srcdoc = new TextDecoder(
-        "utf-8"
-      ).decode(bytes);
-
-    } catch (error) {
-      console.error(
-        "守備情境動畫載入失敗：",
-        error
-      );
-    }
+/* ============== 導覽與版面更新 ============== */
+function buildSidebar(){
+  const p=player(),completed=p?p.completed:[];
+  let last="";
+  $("sidebar").innerHTML=`<div class="eyebrow" style="margin-left:9px">MY LEARNING MAP</div>
+  <h3>我的學習地圖</h3>
+  <div class="progress"><div style="width:${Math.round(completed.filter(id=>LEARN_IDS.includes(id)).length/7*100)}%"></div></div>
+  <p class="progress-label">已完成 ${completed.filter(id=>LEARN_IDS.includes(id)).length} / 7 單元</p>`+
+  LESSONS.map((l,i)=>{
+    const group=l.group!==last?`<div class="group">${l.group}</div>`:"";last=l.group;
+    return group+`<a class="${currentPage===l.id?"active":""}" href="#/${l.id}">
+      <span class="no">${String(i).padStart(2,"0")}</span>${l.title}
+      ${completed.includes(l.id)?'<span class="done">✓</span>':""}</a>`;
+  }).join("");
+  $("userPill").textContent=p?`${p.name}｜${p.role==="new"?"新隊員":"舊隊員"}`:"尚未建立隊員資料";
+  document.querySelectorAll("[data-top]").forEach(a=>a.classList.toggle("active",a.dataset.top===currentPage));
+}
+function render(keepScroll=false){
+  cancelAnimationFrame(frameID);frameID=0;
+  const previousY=window.scrollY;
+  const id=(location.hash.match(/^#\/([\w-]+)/)||[])[1]||"home";
+  currentPage=LESSONS.some(x=>x.id===id)?id:"home";
+  const pages={
+    home:homePage,about:aboutPage,field:fieldPage,rules:rulesPage,
+    skills:skillsPage,positions:positionsPage,coverage:coveragePage,
+    tactics:tacticsPage,firstperson:firstpersonPage,path:pathPage,assessment:assessmentPage
   };
+  $("breadcrumb").textContent=`首頁  /  ${titleOf(currentPage)}`;
+  $("view").innerHTML=pages[currentPage]();
+  const p=player(),canMark=LEARN_IDS.includes(currentPage);
+  $("footer").innerHTML=`<a class="btn" href="#/home">← 返回首頁</a>
+  ${canMark?`<button class="btn ${p&&!p.completed.includes(currentPage)?"primary":""}" data-act="complete">
+    ${p&&p.completed.includes(currentPage)?"✓ 已完成（點擊取消）":"✓ 標記本單元完成"}</button>`:""}
+  <a class="btn" href="#/assessment">前往學習評量 →</a>`;
+  buildSidebar();
+  document.title=titleOf(currentPage)+"｜SOFTBALL LAB";
+  if(currentPage==="tactics"){tactic.playing=true;drawTactic();startTactic()}
+  if(currentPage==="firstperson"){
+    resetFP(fp.mode);paintFP();frameID=requestAnimationFrame(tickFP);
+    const canvas=$("fpCanvas");let last=null;
+    canvas.addEventListener("pointerdown",e=>{last=e.clientX;canvas.setPointerCapture(e.pointerId);canvas.focus()});
+    canvas.addEventListener("pointermove",e=>{
+      if(last===null)return;
+      fp.yaw+=(e.clientX-last)*.006;last=e.clientX;paintFP();
+    });
+    for(const type of ["pointerup","pointercancel"])canvas.addEventListener(type,()=>last=null);
+  }
+  window.scrollTo({top:keepScroll?previousY:0,behavior:"instant"});
+}
+window.addEventListener("hashchange",()=>render());
 
-  /* =========================================================
-     十一、與原本網站導覽整合
-  ========================================================= */
-
-  function afterRoute() {
-    if (
-      location.hash.startsWith("#/assessment")
-    ) {
-      renderAssessment();
+/* ============== 所有操作事件 ============== */
+document.addEventListener("click",event=>{
+  const b=event.target.closest("[data-act]");if(!b)return;
+  const act=b.dataset.act,p=player();
+  if(act==="position"){
+    const i=Number(b.dataset.idx);if($("fieldInfo"))
+      $("fieldInfo").innerHTML=`<strong>${POSITIONS[i][0]}</strong><p>${POSITIONS[i][1]}</p>`;
+    return;
+  }
+  if(act==="add-player"){
+    const name=$("newName")?.value.trim(),role=$("newRole")?.value;
+    if(!name){alert("請先輸入隊員姓名。");return}
+    const record=createPlayer(name,role==="old"?"old":"new");
+    database.players.push(record);database.active=record.id;save();render(true);return;
+  }
+  if(act==="complete"){
+    if(!p){alert("請先在學習評量頁建立隊員資料。");navigate("assessment");return}
+    const at=p.completed.indexOf(currentPage);
+    if(at<0)p.completed.push(currentPage);else p.completed.splice(at,1);
+    save();render(true);return;
+  }
+  if(act==="scene"){
+    tactic.scene=Number(b.dataset.idx);tactic.t=0;tactic.playing=true;
+    render(true);return;
+  }
+  if(act==="tactic-play"){
+    if(tactic.t>=1)tactic.t=0;
+    tactic.playing=!tactic.playing;drawTactic();
+    if(tactic.playing)startTactic();return;
+  }
+  if(act==="tactic-reset"){tactic.t=0;tactic.playing=true;drawTactic();startTactic();return}
+  if(act==="tactic-prev"||act==="tactic-next"){
+    const step=act==="tactic-next"?1:-1;
+    tactic.t=Math.max(0,Math.min(1,(Math.round(tactic.t*4)+step)/4));
+    tactic.playing=false;cancelAnimationFrame(frameID);drawTactic();return;
+  }
+  if(act==="fp-reset"){resetFP(fp.mode);paintFP();return}
+  if(act==="fp-check"){checkFP();return}
+  if(!p)return;
+  if(act==="answer"){
+    const i=Number(b.dataset.idx),choice=Number(b.dataset.choice);
+    if(b.dataset.which==="basic"){p.basicAnswers[i]=choice;p.basicSubmitted=false}
+    if(b.dataset.which==="advanced-decision"){p.advancedDecisions[i]=choice;p.advancedSubmitted=false}
+    if(b.dataset.which==="advanced-call"){p.advancedCalls[i]=choice;p.advancedSubmitted=false}
+    save();render(true);return;
+  }
+  if(act==="submit-basic"){
+    if(p.basicAnswers.some(x=>x===null)){alert("請先完成全部 10 題。");return}
+    p.basicSubmitted=true;save();render(true);return;
+  }
+  if(act==="submit-advanced"){
+    if(p.advancedDecisions.some(x=>x===null)||p.advancedCalls.some(x=>x===null)){
+      alert("請先完成五個情境的戰術判斷及口令。");return;
     }
+    p.advancedSubmitted=true;save();render(true);return;
   }
-
-  // 原網站的 route() 會先處理切換頁面，
-  // 接著載入新的檢核內容。
-  window.addEventListener(
-    "hashchange",
-    afterRoute
-  );
-
-  // 若使用者一開啟網站就在評量頁，
-  // 也要載入新版本。
-  if (
-    location.hash.startsWith("#/assessment")
-  ) {
-    route();
-    renderAssessment();
+  if(act==="verify-coach"){
+    const name=p.coachName.trim();
+    if(!name){alert("請填寫實際觀察的幹部／教練姓名。");return}
+    if(p.practice&&!p.drill){alert("已勾選實體練習，請選擇練習類型。");return}
+    p.approval={name,time:new Date().toLocaleString("zh-TW")};
+    save();render(true);return;
   }
-
-  // 若目前已停留在動畫頁，
-  // 重新套用正確的 UTF-8 解碼。
-  if (
-    location.hash.startsWith("#/tactics")
-  ) {
-    window.embedTactics();
+  if(act==="export"){exportCSV();return}
+  if(act==="reset-assessment"){
+    if(!confirm("確定清除這位隊員的測驗及實作檢核嗎？已完成教材的紀錄會保留。"))return;
+    const fresh=createPlayer(p.name,p.role);
+    fresh.id=p.id;fresh.completed=[...p.completed];
+    database.players[database.players.findIndex(x=>x.id===p.id)]=fresh;
+    save();render(true);return;
   }
+});
+document.addEventListener("change",event=>{
+  const el=event.target,p=player();
+  if(el.id==="profileSwitch"){database.active=el.value;save();render(true);return}
+  if(el.id==="fpMode"){resetFP(el.value);paintFP();return}
+  if(el.id==="tacticSeek"){
+    tactic.t=Number(el.value)/100;tactic.playing=false;
+    cancelAnimationFrame(frameID);drawTactic();return;
+  }
+  if(!p)return;
+  if(el.dataset.check==="skill"){
+    p.skills[Number(el.dataset.idx)]=el.checked;p.approval=null;
+  }
+  if(el.dataset.check==="observed"){
+    p.observed[Number(el.dataset.idx)]=el.checked;p.approval=null;
+  }
+  if(el.dataset.check==="practice"){p.practice=el.checked;p.approval=null}
+  if(el.dataset.select==="drill"){p.drill=el.value;p.approval=null}
+  save();render(true);
+});
+document.addEventListener("input",event=>{
+  const el=event.target,p=player();
+  if(el.id==="tacticSeek"){
+    tactic.t=Number(el.value)/100;tactic.playing=false;
+    cancelAnimationFrame(frameID);drawTactic();
+  }
+  if(p&&el.dataset.input==="coach"){
+    p.coachName=el.value;p.approval=null;save();
+  }
+});
+document.addEventListener("keydown",event=>{
+  if((event.key==="Enter"||event.key===" ")&&event.target.matches("#fieldSvg [data-act]")){
+    event.preventDefault();event.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+  }
+  if(currentPage!=="firstperson"||["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;
+  const key=event.key.toLowerCase();
+  if("wasdqe".includes(key)||["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)){
+    fp.keys.add(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)?event.key:key);
+    event.preventDefault();
+  }
+});
+document.addEventListener("keyup",event=>{
+  fp.keys.delete(event.key);fp.keys.delete(event.key.toLowerCase());
+});
+document.addEventListener("pointerdown",event=>{
+  const btn=event.target.closest("[data-move]");
+  if(!btn||currentPage!=="firstperson")return;
+  const key=btn.dataset.move;fp.keys.add(key);
+  try{btn.setPointerCapture(event.pointerId)}catch(e){}
+  event.preventDefault();
+});
+document.addEventListener("pointerup",()=>fp.keys.clear());
+document.addEventListener("pointercancel",()=>fp.keys.clear());
 
-})();
+/* ============== 匯出隊員檢核紀錄 ============== */
+function exportCSV(){
+  const rows=[["隊員姓名","身分","教材完成","守位測驗","動作達成","情境通過","實體練習","練習類型","幹部","確認時間","最終結果"]];
+  for(const p of database.players){
+    const r=evaluation(p);
+    rows.push([
+      p.name,p.role==="new"?"新隊員":"舊隊員",
+      `${r.done}/${r.total}`,p.role==="new"?`${r.knowledge}/10`:"不適用",
+      p.role==="new"?`${r.skill}/5`:"不適用",
+      p.role==="old"?`${r.scenario}/5`:"不適用",
+      p.practice?"已完成":"未完成",p.drill,
+      p.approval?.name||"未確認",p.approval?.time||"",r.pass?"通過":"未通過"
+    ]);
+  }
+  const csv=rows.map(row=>row.map(cell=>{
+    let s=String(cell??"");
+    if(/^\s*[=+\-@]/.test(s))s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  }).join(",")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="SOFTBALL_LAB_全隊檢核紀錄.csv";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+/* ============== 首次啟動 ============== */
+if(!location.hash)location.hash="#/home";
+render();
 </script>
+</body>
+</html>
