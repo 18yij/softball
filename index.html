@@ -1,2308 +1,2003 @@
-
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>SOFTBALL LAB｜壘球數位互動學習平台</title>
+<!-- =========================================================
+  SOFTBALL LAB｜新舊隊員分級檢核系統
+  適用於原有「壘球數位學習網站_導覽版.html」
+  請將本段放在原始 index.html 的 </body> 前方
+========================================================= -->
 
 <style>
-:root {
-  --green: #143e34;
-  --green2: #235f49;
-  --mint: #d9f1df;
-  --bg: #f5f7f3;
-  --white: #ffffff;
-  --text: #233b32;
-  --muted: #718379;
-  --border: #dce8df;
-  --orange: #de925e;
+/* ===== 檢核系統樣式 ===== */
+
+.asm {
+  --a-dark: #103e35;
+  --a-green: #2c865e;
+  --a-light: #e7f5ea;
+  --a-line: #d7e6dc;
+  --a-muted: #60756a;
+  --a-orange: #a86237;
+  width: 100%;
+  color: #1c3530;
 }
 
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Noto Sans TC", "Microsoft JhengHei",
-               system-ui, sans-serif;
-  line-height: 1.7;
+.asm * {
+  box-sizing: border-box;
 }
 
-button, select, input { font: inherit; }
-
-button { cursor: pointer; }
-
-button:focus-visible, a:focus-visible {
-  outline: 3px solid var(--orange);
-  outline-offset: 3px;
+.asm button,
+.asm input {
+  font: inherit;
 }
 
-a { color: inherit; text-decoration: none; }
-
-h1, h2, h3, p { margin-top: 0; }
-
-header {
-  height: 70px;
-  background: #ffffffef;
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 30px;
-  gap: 16px;
-}
-
-.brand {
-  font-weight: 900;
-  color: var(--green);
-  font-size: 19px;
-}
-
-.brand small {
-  display: block;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.topnav { display: flex; gap: 8px; }
-
-.topnav a {
-  font-size: 13px;
-  padding: 9px 13px;
-  border-radius: 9px;
-  font-weight: 700;
-}
-
-.topnav a:hover,
-.topnav a.active {
-  background: var(--mint);
-  color: var(--green);
-}
-
-#menuButton {
-  display: none;
-  border: 0;
-  background: var(--mint);
-  border-radius: 9px;
-  padding: 8px 12px;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
-  gap: 25px;
-  max-width: 1500px;
-  margin: auto;
+.asm-panel {
+  background: white;
+  border: 1px solid var(--a-line);
+  border-radius: 18px;
   padding: 24px;
-}
-
-aside {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 18px;
-  align-self: start;
-  position: sticky;
-  top: 94px;
-  max-height: calc(100vh - 110px);
-  overflow: auto;
-}
-
-aside h3 { font-size: 17px; margin-bottom: 12px; }
-
-.group {
-  color: #8ca195;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .08em;
-  margin: 18px 0 8px;
-}
-
-.navlink {
-  display: block;
-  border-radius: 9px;
-  padding: 10px 12px;
-  font-size: 13px;
-  font-weight: 650;
-  color: #557062;
-}
-
-.navlink:hover { background: #eff6ef; }
-
-.navlink.active {
-  background: var(--mint);
-  color: var(--green);
-}
-
-main { min-width: 0; }
-
-.breadcrumb {
-  color: var(--muted);
-  font-size: 12px;
-  margin: 5px 0 22px;
-}
-
-.hero {
-  color: #fff;
-  background: linear-gradient(120deg, #123d32, #32684e);
-  border-radius: 24px;
-  padding: 55px 42px;
-  min-height: 310px;
-}
-
-.hero h1 {
-  font-size: clamp(32px, 4.2vw, 56px);
-  line-height: 1.2;
-  letter-spacing: -.04em;
-}
-
-.hero p { color: #e1f1e4; max-width: 650px; }
-
-.hero-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 22px;
-}
-
-.btn {
-  border: 1px solid var(--border);
-  background: white;
-  color: var(--green);
-  border-radius: 11px;
-  padding: 10px 16px;
-  display: inline-block;
-  font-size: 13px;
-  font-weight: 800;
-  text-align: center;
-}
-
-.btn:hover { filter: brightness(.95); }
-
-.btn.primary {
-  background: var(--green2);
-  color: white;
-  border-color: var(--green2);
-}
-
-.btn.light {
-  background: #d0efd5;
-  color: var(--green);
-}
-
-.section-title { margin: 30px 0 13px; font-size: 22px; }
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.card {
-  background: white;
-  border: 1px solid var(--border);
-  padding: 23px;
-  border-radius: 17px;
-}
-
-.card h3 { margin-bottom: 8px; font-size: 17px; }
-
-.card p { font-size: 13px; color: var(--muted); }
-
-.card.link:hover {
-  border-color: #77ad8a;
-  transform: translateY(-2px);
-}
-
-.unit-header {
-  background: #e5f2e8;
-  border: 1px solid #d0e6d5;
-  border-radius: 19px;
-  padding: 30px;
-  margin-bottom: 20px;
-}
-
-.unit-header h1 { margin: 5px 0; }
-
-.unit-header p { color: #567060; font-size: 14px; }
-
-.content {
-  background: white;
-  border: 1px solid var(--border);
-  padding: 25px;
-  border-radius: 17px;
-  margin-bottom: 16px;
-}
-
-.content p, .content li { font-size: 14px; }
-
-.content li { margin-bottom: 7px; }
-
-.goal {
-  border-left: 4px solid #4e9a67;
-  background: #eff8f0;
-  padding: 14px 18px;
-  border-radius: 9px;
-  margin: 18px 0;
-  font-size: 14px;
-}
-
-.note {
-  background: #fff5ea;
-  border-left: 4px solid var(--orange);
-  padding: 13px 17px;
-  font-size: 13px;
-  border-radius: 9px;
-  margin: 15px 0;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 15px 0;
-}
-
-.tag {
-  padding: 5px 12px;
-  background: #e6f2e8;
-  border-radius: 30px;
-  color: #32714e;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-#court, #fpCanvas {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 13px;
-  background: #153b36;
-}
-
-.stage {
-  background: #102c30;
-  padding: 13px;
-  border-radius: 18px;
-  margin: 15px 0;
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.controls button {
-  border: 1px solid #3e7761;
-  background: #265446;
-  color: white;
-  padding: 8px 13px;
-  border-radius: 9px;
-  font-size: 12px;
-}
-
-.controls button:hover { background: #36765c; }
-
-#timeline {
-  width: 100%;
-  accent-color: #4d9b71;
-  margin: 12px 0;
-}
-
-.scene-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 15px 0;
-}
-
-.scene-list button,
-.tabs button {
-  padding: 9px 13px;
-  border: 1px solid #c8dfce;
-  background: #f2f8f3;
-  color: var(--green);
-  border-radius: 9px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.scene-list button.active,
-.tabs button.active {
-  background: var(--green);
-  color: white;
-}
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
   margin: 16px 0;
 }
 
-.info {
-  background: #edf7ef;
-  border-radius: 12px;
-  padding: 15px;
-  margin: 12px 0;
+.asm-panel h2 {
+  font-size: 21px;
+  margin: 0 0 12px;
+}
+
+.asm-panel h3 {
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+
+.asm-panel p {
+  color: var(--a-muted);
   font-size: 13px;
+  line-height: 1.8;
 }
 
-.question {
-  padding: 18px;
-  background: #fafdfa;
-  border: 1px solid #d6e8da;
-  border-radius: 13px;
-  margin: 14px 0;
+.asm-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 20px 0;
 }
 
-.choice {
-  width: 100%;
+.asm-tab {
+  padding: 16px;
   text-align: left;
-  border: 1px solid #d3e4d6;
-  background: white;
-  border-radius: 9px;
-  margin-top: 7px;
-  padding: 10px 12px;
-  color: var(--text);
+  border: 1px solid var(--a-line);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--a-dark);
+  cursor: pointer;
 }
 
-.choice:hover { background: #eaf5eb; }
-
-.feedback {
-  background: #e7f4e8;
-  padding: 11px;
-  border-radius: 9px;
-  margin-top: 11px;
-  font-size: 13px;
-  display: none;
+.asm-tab strong,
+.asm-tab small {
+  display: block;
 }
 
-.footer-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+.asm-tab strong {
+  font-size: 16px;
+}
+
+.asm-tab small {
+  color: var(--a-muted);
+  margin-top: 3px;
+}
+
+.asm-tab.active {
+  background: var(--a-dark);
+  color: white;
+  border-color: var(--a-dark);
+}
+
+.asm-tab.active small {
+  color: #c6e8d4;
+}
+
+.asm-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
-  padding: 24px 0;
-  border-top: 1px solid var(--border);
 }
 
-#fpCanvas { touch-action: none; }
+.asm-status {
+  border: 1px solid var(--a-line);
+  background: #f8fbf8;
+  padding: 15px;
+  border-radius: 12px;
+}
 
-.touch-controls {
-  display: flex;
-  justify-content: center;
-  gap: 9px;
+.asm-status strong {
+  display: block;
+  font-size: 14px;
+}
+
+.asm-status small {
+  display: block;
+  color: var(--a-muted);
+  margin-top: 5px;
+  line-height: 1.6;
+}
+
+.asm-badge {
+  display: inline-block;
+  margin-bottom: 7px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #fff0e1;
+  color: #93552e;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.asm-badge.pass {
+  color: #17633b;
+  background: #dff5e6;
+}
+
+.asm-question {
+  border: 1px solid var(--a-line);
+  background: #fcfdfb;
+  border-radius: 14px;
+  padding: 18px;
   margin: 13px 0;
 }
 
-.touch-controls button {
-  background: var(--mint);
-  border-radius: 9px;
-  padding: 10px 17px;
+.asm-question h3 {
+  font-size: 15px;
+  margin: 0 0 13px;
+}
+
+.asm-num {
+  font-size: 11px;
   font-weight: 900;
-  touch-action: none;
+  letter-spacing: .08em;
+  color: #43805a;
+  margin-bottom: 8px;
 }
 
-.progress {
-  height: 8px;
-  border-radius: 20px;
-  background: #e4eee6;
-  overflow: hidden;
-  margin: 10px 0;
+.asm-choices {
+  display: grid;
+  gap: 8px;
 }
 
-.progress div {
-  height: 100%;
-  background: #419b6c;
-  width: 0%;
+.asm-choice {
+  width: 100%;
+  border: 1px solid #d7e4d9;
+  background: white;
+  color: #315441;
+  border-radius: 10px;
+  padding: 11px 13px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
 }
 
-.progress-label { color: var(--muted); font-size: 12px; }
+.asm-choice:hover {
+  border-color: #529a71;
+}
 
-@media (max-width: 900px) {
-  .topnav { display: none; }
-  #menuButton { display: block; }
-  .layout { grid-template-columns: 1fr; }
-  aside {
-    display: none;
-    position: fixed;
-    z-index: 90;
-    top: 70px;
-    left: 10px;
-    width: min(85vw, 320px);
-    max-height: calc(100vh - 80px);
-    box-shadow: 0 18px 40px #0b302b44;
+.asm-choice[aria-pressed="true"] {
+  background: #e3f4e8;
+  border-color: #35865d;
+  font-weight: 800;
+}
+
+.asm-answer {
+  margin-top: 11px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #e8f6eb;
+  color: #286445;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.asm-answer.bad {
+  background: #fff1e5;
+  color: #91542f;
+}
+
+.asm-checkrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 10px;
+  border-bottom: 1px solid #e7eee8;
+  cursor: pointer;
+}
+
+.asm-checkrow:last-child {
+  border-bottom: none;
+}
+
+.asm-checkrow input {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  margin-top: 3px;
+  accent-color: #27784f;
+}
+
+.asm-checkrow strong {
+  display: block;
+  font-size: 14px;
+}
+
+.asm-checkrow small {
+  display: block;
+  color: var(--a-muted);
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.asm-module {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e7eee8;
+  font-size: 13px;
+}
+
+.asm-module:last-child {
+  border-bottom: none;
+}
+
+.asm-module a {
+  color: #1f7851;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 800;
+}
+
+.asm-field {
+  margin: 12px 0;
+}
+
+.asm-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.asm-field input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #cbdcd0;
+  border-radius: 10px;
+  background: white;
+  color: #183d2c;
+}
+
+.asm-field input:focus {
+  outline: 3px solid #c9edcf;
+  border-color: #37825b;
+}
+
+.asm-btnrow {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 18px 0 5px;
+}
+
+.asm-btn {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #c9dfcf;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 800;
+  background: #eaf5ec;
+  color: #1b583c;
+  cursor: pointer;
+}
+
+.asm-btn.primary {
+  color: white;
+  background: #145039;
+  border-color: #145039;
+}
+
+.asm-btn:hover {
+  filter: brightness(.96);
+}
+
+.asm-notice {
+  padding: 14px 17px;
+  margin: 15px 0;
+  border-radius: 11px;
+  background: #fff5e9;
+  border-left: 4px solid #be8054;
+  color: #855332;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.asm-result {
+  padding: 23px;
+  border-radius: 17px;
+  border: 1px solid #c9e5d2;
+  background: linear-gradient(135deg, #e6f7e9, #f6faf4);
+}
+
+.asm-result.wait {
+  background: linear-gradient(135deg, #fff5e8, #fffaf3);
+  border-color: #ecd8bb;
+}
+
+.asm-result h2 {
+  font-size: 23px;
+  margin-bottom: 7px;
+}
+
+.asm-result p {
+  font-size: 13px;
+}
+
+.asm-small {
+  color: #72877b;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.asm-divider {
+  border: 0;
+  border-top: 1px solid #e2ebe3;
+  margin: 22px 0;
+}
+
+@media (max-width: 650px) {
+  .asm-grid,
+  .asm-tabs {
+    grid-template-columns: 1fr;
   }
-  aside.open { display: block; }
-  .grid { grid-template-columns: 1fr 1fr; }
-}
 
-@media (max-width: 550px) {
-  header { padding: 0 15px; }
-  .layout { padding: 14px; }
-  .hero { padding: 35px 23px; }
-  .grid { grid-template-columns: 1fr; }
-  .unit-header { padding: 22px; }
-  .content { padding: 18px; }
-  .controls button { padding: 8px 10px; }
+  .asm-panel {
+    padding: 16px;
+  }
+
+  .asm-question {
+    padding: 14px;
+  }
 }
 </style>
-</head>
-
-<body>
-
-<header>
-  <a href="#home" class="brand">
-    ◆ SOFTBALL LAB
-    <small>壘球數位互動學習平台</small>
-  </a>
-
-  <nav class="topnav" aria-label="主要導覽">
-    <a href="#home">首頁</a>
-    <a href="#field">基礎教材</a>
-    <a href="#scenes">守備動畫</a>
-    <a href="#fps">第一視角 3D</a>
-    <a href="#quiz">測驗</a>
-  </nav>
-
-  <button id="menuButton" aria-label="開啟課程選單"
-          aria-expanded="false">☰</button>
-</header>
-
-<div class="layout">
-
-  <aside id="sidebar">
-    <h3>我的學習地圖</h3>
-
-    <div class="progress">
-      <div id="progressBar"></div>
-    </div>
-    <p class="progress-label" id="progressText"></p>
-
-    <nav id="lessonNav" aria-label="課程目錄"></nav>
-  </aside>
-
-  <main>
-    <div id="breadcrumb" class="breadcrumb"></div>
-    <div id="app"></div>
-    <div id="footerNav" class="footer-nav"></div>
-  </main>
-
-</div>
 
 <script>
-"use strict";
-
-/* =========================================
-   1. 網站基本設定與課程導覽
-========================================= */
-
-const lessons = [
-  {id:"field", title:"場地認識", group:"基礎教材"},
-  {id:"rules", title:"基本規則", group:"基礎教材"},
-  {id:"skills", title:"基本動作", group:"基礎教材"},
-  {id:"positions", title:"守備位置", group:"基礎教材"},
-  {id:"coverage", title:"補位與戰術", group:"進階教材"},
-  {id:"scenes", title:"守備情境動畫", group:"進階教材"},
-  {id:"fps", title:"第一視角 3D", group:"進階教材"},
-  {id:"paths", title:"差異化學習路徑", group:"進階教材"},
-  {id:"quiz", title:"學習評量", group:"學習成果"}
-];
-
-const $ = id => document.getElementById(id);
-
-let currentPage = "home";
-let cleanupAnimation = null;
-
-function loadCompleted() {
-  try {
-    return new Set(
-      JSON.parse(localStorage.getItem("softballProgress") || "[]")
-    );
-  } catch {
-    return new Set();
-  }
-}
-
-let completed = loadCompleted();
-
-function saveCompleted() {
-  try {
-    localStorage.setItem(
-      "softballProgress",
-      JSON.stringify([...completed])
-    );
-  } catch {
-    // 若瀏覽器禁止本機儲存，不影響教材操作。
-  }
-}
-
-function updateProgress() {
-  $("progressBar").style.width =
-    completed.size / lessons.length * 100 + "%";
-
-  $("progressText").textContent =
-    `已完成 ${completed.size} / ${lessons.length} 單元`;
-}
-
-function buildNavigation() {
-  const nav = $("lessonNav");
-  let html = `<div class="group">平台導覽</div>
-              <a class="navlink" href="#home">⌂ 首頁</a>`;
-
-  for (const group of [
-    "基礎教材", "進階教材", "學習成果"
-  ]) {
-    html += `<div class="group">${group}</div>`;
-
-    lessons.filter(l => l.group === group).forEach(l => {
-      const done = completed.has(l.id) ? " ✓" : "";
-      html += `<a href="#${l.id}" class="navlink"
-                 data-nav="${l.id}">${l.title}${done}</a>`;
-    });
-  }
-
-  html += `<div class="group">關於平台</div>
-           <a href="#about" class="navlink">企劃介紹</a>`;
-
-  nav.innerHTML = html;
-  updateProgress();
-}
-
-function header(title, description, goal) {
-  return `
-  <div class="unit-header">
-    <span class="tag">SOFTBALL LEARNING MODULE</span>
-    <h1>${title}</h1>
-    <p>${description}</p>
-  </div>
-  <div class="goal">
-    <strong>本單元學習目標</strong>
-    <div>${goal}</div>
-  </div>`;
-}
-
-function question(title, options, correct, explanation) {
-  return `
-  <div class="question">
-    <h3>${title}</h3>
-    ${options.map((o, i) =>
-      `<button class="choice" data-answer="${i}"
-       type="button">${String.fromCharCode(65+i)}. ${o}</button>`
-    ).join("")}
-    <div class="feedback"></div>
-    <input type="hidden" class="correct" value="${correct}">
-    <div class="explanation" hidden>${explanation}</div>
-  </div>`;
-}
-
-function bindQuestions() {
-  document.querySelectorAll(".question").forEach(box => {
-    const correct = Number(box.querySelector(".correct").value);
-    const explanation =
-      box.querySelector(".explanation").textContent;
-
-    box.querySelectorAll(".choice").forEach(button => {
-      button.onclick = () => {
-        const value = Number(button.dataset.answer);
-        const result = box.querySelector(".feedback");
-
-        result.style.display = "block";
-        result.textContent =
-          (value === correct ? "✓ 答對了！" :
-           "再想想。正確答案是 " +
-           String.fromCharCode(65 + correct) + "。") +
-          " " + explanation;
-      };
-    });
-  });
-}
-
-function finishButton() {
-  if (!lessons.some(l => l.id === currentPage)) return "";
-
-  return `<button class="btn primary"
-     id="finishButton">✓ 標記這個單元完成</button>`;
-}
-
-function footerNavigation() {
-  const index = lessons.findIndex(l => l.id === currentPage);
-
-  if (index < 0) {
-    $("footerNav").innerHTML =
-      `<a class="btn" href="#field">開始第一單元 →</a>`;
-    return;
-  }
-
-  const previous = lessons[index - 1];
-  const next = lessons[index + 1];
-
-  $("footerNav").innerHTML = `
-    <div>
-      ${previous ?
-        `<a class="btn" href="#${previous.id}">
-         ← ${previous.title}</a>` :
-        `<a class="btn" href="#home">← 首頁</a>`}
-      ${next ?
-        `<a class="btn" href="#${next.id}">
-         ${next.title} →</a>` :
-        `<a class="btn" href="#home">返回首頁</a>`}
-    </div>
-    ${finishButton()}
-  `;
-
-  const finish = $("finishButton");
-
-  if (finish) {
-    finish.onclick = () => {
-      completed.add(currentPage);
-      saveCompleted();
-      buildNavigation();
-      updateProgress();
-      finish.textContent = "✓ 已完成";
-    };
-  }
-}
-
-/* =========================================
-   2. 首頁與教材頁面
-========================================= */
-
-function homePage() {
-  return `
-  <section class="hero">
-    <div style="color:#b8e4c2;font-weight:800">
-      LEARN · WATCH · MOVE · DECIDE
-    </div>
-
-    <h1>從零開始，<br>玩懂壘球！</h1>
-
-    <p>
-      結合數位教材、守備情境動畫與第一視角 3D 體驗，
-      幫助運管系壘新手認識球場，也讓進階隊員練習實戰判斷。
-    </p>
-
-    <div class="hero-actions">
-      <a href="#field" class="btn light">開始學習 →</a>
-      <a href="#fps" class="btn">進入 3D 球場</a>
-      <a href="#scenes" class="btn">觀看守備動畫</a>
-    </div>
-  </section>
-
-  <h2 class="section-title">選擇你的學習方式</h2>
-
-  <div class="grid">
-    <a href="#field" class="card link">
-      <h3>01｜新手基礎</h3>
-      <p>認識場地、規則、傳接球、打擊與跑壘。</p>
-      <span class="tag">基礎教材</span>
-    </a>
-
-    <a href="#scenes" class="card link">
-      <h3>02｜守備戰術</h3>
-      <p>透過動態模擬理解封殺、補位、中繼與雙殺。</p>
-      <span class="tag">守備動畫</span>
-    </a>
-
-    <a href="#fps" class="card link">
-      <h3>03｜第一視角</h3>
-      <p>親自移動，從球員角度認識守位與球場方向。</p>
-      <span class="tag">3D 體驗</span>
-    </a>
-  </div>
-
-  <h2 class="section-title">完整教材目錄</h2>
-
-  <div class="grid">
-    ${lessons.map((l, i) => `
-      <a href="#${l.id}" class="card link">
-        <span class="tag">${String(i+1).padStart(2,"0")}</span>
-        <h3>${l.title}</h3>
-        <p>${l.group}</p>
-      </a>
-    `).join("")}
-  </div>`;
-}
-
-function fieldPage() {
-  return header(
-    "場地認識",
-    "認識壘球場的基本結構與壘包位置。",
-    "能指出四個壘包、內野、外野、界線與投捕區域。"
-  ) + `
-  <div class="content">
-    <h2>1. 四個壘包</h2>
-
-    <ul>
-      <li><strong>本壘：</strong>打者擊球的位置，也是跑者完成繞壘時的得分目標。</li>
-      <li><strong>一壘：</strong>打者成為跑者後通常首先前往的壘包。</li>
-      <li><strong>二壘：</strong>位於本壘對角線上。</li>
-      <li><strong>三壘：</strong>正常跑壘順序中，進入本壘前的最後一個壘包。</li>
-    </ul>
-
-    <h2>2. 場地區域</h2>
-    <ul>
-      <li>內野：以四個壘包及其周圍為主要範圍。</li>
-      <li>外野：內野後方的守備區域。</li>
-      <li>界線：協助判斷界內球、界外球。</li>
-      <li>投手板與捕手區：投捕搭配的重要區域。</li>
-    </ul>
-
-    <div class="info">
-      點選「第一視角 3D」，可以從球員位置實際探索球場。
-    </div>
-
-    <a href="#fps" class="btn primary">進入球場探索 →</a>
-  </div>
-
-  ${question(
-    "跑者正常繞壘的順序為何？",
-    [
-      "本壘 → 二壘 → 一壘 → 三壘",
-      "本壘 → 一壘 → 二壘 → 三壘 → 本壘",
-      "一壘 → 三壘 → 本壘"
-    ],
-    1,
-    "跑者依照規定順序觸及壘包並合法回到本壘，才可能完成得分。"
-  )}`;
-}
-
-function rulesPage() {
-  return header(
-    "壘球基本規則",
-    "從比賽流程開始，理解攻守雙方的任務。",
-    "能分辨接殺、封殺與觸殺，並理解得分及攻守交換。"
-  ) + `
-  <div class="content">
-    <h2>1. 比賽如何進行？</h2>
-    <p>
-      攻方依打擊順序上場，試圖使跑者進壘及得分。
-      守方則透過接球、傳球及守備配合取得出局數。
-      一般情況下，每半局三人出局後交換攻守。
-    </p>
-
-    <h2>2. 重要出局方式</h2>
-
-    <ul>
-      <li><strong>接殺：</strong>守備員在球尚未落地前合法接住飛球。</li>
-      <li><strong>封殺：</strong>跑者被迫進壘時，守方持球先觸及指定壘包。</li>
-      <li><strong>觸殺：</strong>守備員持球合法觸及離壘跑者。</li>
-      <li><strong>三振：</strong>打者在符合規則的三個好球後出局。</li>
-    </ul>
-
-    <h2>3. 好球與壞球</h2>
-    <p>
-      好球帶、揮棒與投球判定會影響球數。
-      實際好壞球規定須依球隊採用的快壘、慢壘或其他賽制確認。
-    </p>
-
-    <div class="note">
-      注意：校內賽事可能採用特定競賽辦法。
-      此教材先介紹基本概念，不能取代正式規則書。
-    </div>
-  </div>
-
-  ${question(
-    "守備員接到尚未落地的高飛球，通常稱為？",
-    ["觸殺", "接殺", "保送"],
-    1,
-    "有效接住尚未落地的飛球，可以使打者出局。"
-  )}`;
-}
-
-const skillContent = {
-  "傳球": [
-    "觀察傳球目標並站穩",
-    "握球並做好跨步準備",
-    "轉動身體、手臂出手",
-    "完成收尾並保持平衡"
-  ],
-  "接滾地球": [
-    "判斷球的移動方向",
-    "降低重心並將手套放至適當位置",
-    "接球時目視球進入手套",
-    "收球並準備下一次傳球"
-  ],
-  "接高飛球": [
-    "判斷高飛球落點",
-    "移動至適合的位置",
-    "確認周遭球員與接球安全",
-    "接穩後準備回傳"
-  ],
-  "打擊": [
-    "站穩、正確握棒",
-    "觀察投手與來球",
-    "重心轉移並啟動揮棒",
-    "完成擊球與收尾"
-  ],
-  "跑壘": [
-    "擊球後快速起跑",
-    "留意跑壘方向與指導員",
-    "視球與守備情況調整速度",
-    "確認合法觸壘與安全"
-  ]
-};
-
-function skillsPage() {
-  return header(
-    "基本動作教學",
-    "傳接球、打擊與跑壘的基礎動作分解。",
-    "能說出每項動作的基本步驟，並配合實體訓練練習。"
-  ) + `
-  <div class="content">
-    <h2>選擇動作教材</h2>
-
-    <div class="tabs" id="skillTabs">
-      ${Object.keys(skillContent).map((s,i) =>
-        `<button data-skill="${s}"
-        class="${i===0?'active':''}">${s}</button>`
-      ).join("")}
-    </div>
-
-    <div id="skillDetail"></div>
-
-    <div class="note">
-      動作教學應搭配球隊幹部示範與現場練習。
-      網站主要用於預習、複習與動作要點提醒。
-    </div>
-  </div>`;
-}
-
-function selectSkill(name) {
-  $("skillDetail").innerHTML = `
-    <h3>${name}｜四個動作步驟</h3>
-    <ol>
-      ${skillContent[name].map(x=>`<li>${x}</li>`).join("")}
-    </ol>`;
-
-  document.querySelectorAll("[data-skill]").forEach(btn => {
-    btn.classList.toggle("active",
-      btn.dataset.skill === name);
-  });
-}
-
-const positions = {
-  "投手 P": "負責投球，並依球路協助處理內野來球或補位。",
-  "捕手 C": "接捕投球、處理本壘附近守備，並協助場上溝通。",
-  "一壘手 1B": "處理一壘側來球及接傳球，爭取封殺打者跑者。",
-  "二壘手 2B": "處理二壘附近來球，與游擊手進行補位及雙殺配合。",
-  "三壘手 3B": "處理三壘側快速滾地球、短打與三壘守備。",
-  "游擊手 SS": "處理二、三壘間的來球，協助內野傳球與雙殺。",
-  "左外野 LF": "處理左外野來球，負責回傳與支援。",
-  "中外野 CF": "處理中外野來球，並支援左右外野。",
-  "右外野 RF": "處理右外野來球，協助回傳與補位。"
-};
-
-function positionsPage() {
-  return header(
-    "守備位置與職責",
-    "認識壘球場上不同守備員的主要工作。",
-    "能說出九個基本守位的名稱及守備任務。"
-  ) + `
-  <div class="content">
-    <h2>點選守備位置</h2>
-
-    <div class="tabs">
-      ${Object.keys(positions).map((x,i)=>
-        `<button data-position="${x}"
-        class="${i===0?'active':''}">${x}</button>`
-      ).join("")}
-    </div>
-
-    <div class="info" id="positionDetail"></div>
-
-    <div class="note">
-      此處以九人守備為教學示意。
-      實際守備人數與位置須依球隊賽制調整。
-    </div>
-
-    <a href="#fps" class="btn primary">
-      從球員第一視角觀察守位 →
-    </a>
-  </div>`;
-}
-
-function selectPosition(name) {
-  $("positionDetail").innerHTML =
-    `<strong>${name}</strong><p>${positions[name]}</p>`;
-
-  document.querySelectorAll("[data-position]").forEach(btn => {
-    btn.classList.toggle("active",
-      btn.dataset.position === name);
-  });
-}
-
-function coveragePage() {
-  return header(
-    "補位與防守觀念",
-    "守備不只是接到球，更需要隊友合作。",
-    "能理解補位、中繼、封殺與雙殺的基本邏輯。"
-  ) + `
-  <div class="content">
-    <h2>1. 一壘補位</h2>
-    <p>
-      當一壘手為了處理滾地球而離壘時，
-      投手可能需要快速跑向一壘補位。
-    </p>
-
-    <h2>2. 二壘補位</h2>
-    <p>
-      二壘手與游擊手須視球路、跑者位置及戰術分工，
-      決定誰接球、誰補壘。
-    </p>
-
-    <h2>3. 外野中繼</h2>
-    <p>
-      外野手處理球後，中繼員可進入合適傳球路線，
-      協助迅速將球傳至目標壘包。
-    </p>
-
-    <h2>4. 雙殺配合</h2>
-    <p>
-      在符合封殺條件且時間足夠的情況下，
-      守備員可嘗試連續完成兩個出局數。
-    </p>
-
-    <a href="#scenes" class="btn primary">
-      觀看守備情境動畫 →
-    </a>
-  </div>`;
-}
-
-function pathsPage() {
-  return header(
-    "差異化學習路徑",
-    "依不同程度安排適合的學習內容。",
-    "能選擇新手或進階學習路徑。"
-  ) + `
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-    <div class="card">
-      <span class="tag">新手</span>
-      <h3>新進隊員學習路徑</h3>
-      <ol>
-        <li>場地認識</li>
-        <li>基本規則</li>
-        <li>基本動作</li>
-        <li>守備位置</li>
-        <li>學習評量</li>
-      </ol>
-      <a href="#field" class="btn primary">開始新手路徑</a>
-    </div>
-
-    <div class="card">
-      <span class="tag">進階</span>
-      <h3>具經驗隊員學習路徑</h3>
-      <ol>
-        <li>補位與防守觀念</li>
-        <li>守備情境動畫</li>
-        <li>第一視角 3D</li>
-        <li>實戰判斷測驗</li>
-      </ol>
-      <a href="#coverage" class="btn primary">開始進階路徑</a>
-    </div>
-  </div>
-
-  <div class="content" style="margin-top:18px">
-    <h2>對應企劃書的課前、課中、課後</h2>
-    <p><strong>課前：</strong>觀看教材與動畫，進行自主學習。</p>
-    <p><strong>課中：</strong>依程度分組，由幹部進行實體訓練。</p>
-    <p><strong>課後：</strong>測驗與回饋，修正不熟悉的觀念。</p>
-  </div>`;
-}
-
-function quizPage() {
-  return header(
-    "學習評量",
-    "檢查自己對壘球規則與防守觀念的理解。",
-    "透過題目與解說找出尚需加強的內容。"
-  ) +
-  question(
-    "一壘有人，游擊方向滾地球，守方可以考慮先封殺哪個壘包？",
-    ["二壘", "三壘", "本壘"],
-    0,
-    "一壘跑者因打者擊出界內滾地球而被迫進壘，可視情況先嘗試二壘封殺。"
-  ) +
-  question(
-    "一壘手離壘處理滾地球時，哪位球員常見的任務是補一壘？",
-    ["中外野手", "投手", "左外野手"],
-    1,
-    "投手須依球路及球隊戰術，判斷是否往一壘補位。"
-  ) +
-  question(
-    "外野高飛球被接殺後，三壘跑者想進入本壘，應注意什麼？",
-    ["合法再觸壘", "直接跳過三壘", "不用觀察守備"],
-    0,
-    "跑者須符合再觸壘等規則，才能合法嘗試推進。"
-  ) +
-  `<div class="content">
-    <h2>後續評量規劃</h2>
-    <p>正式版可串接 Google 表單進行前後測與學習回饋，
-    並由球隊幹部進行實體技能觀察。</p>
-    <p>目前的題目為網站內的練習題，不會上傳個人成績。</p>
-  </div>`;
-}
-
-function aboutPage() {
-  return `
-  <div class="unit-header">
-    <h1>關於本企劃</h1>
-    <p>運管系壘差異化訓練與數位學習輔助方案</p>
-  </div>
-
-  <div class="content">
-    <h2>企劃背景</h2>
-    <p>
-      新進隊員需要建立基礎技能與規則概念；
-      具經驗隊員則需要更進階的戰術與實戰練習。
-      在訓練時間與指導人力有限的情況下，
-      透過數位教材輔助課前預習與課後複習。
-    </p>
-
-    <h2>核心教學設計</h2>
-    <ul>
-      <li>新手：場地、規則、基本動作。</li>
-      <li>進階：補位、戰術、守備判斷。</li>
-      <li>數位教材：動畫、互動練習與評量。</li>
-      <li>實體訓練：動作練習、幹部指導與回饋。</li>
-    </ul>
-
-    <h2>教學目標</h2>
-    <p>
-      提升隊員自主學習效率，降低幹部重複講解負擔，
-      並協助不同程度的隊員獲得適合自己的學習內容。
-    </p>
-  </div>`;
-}
-
-/* =========================================
-   3. 六種守備情境動畫資料
-   所有中文字直接使用 UTF-8
-========================================= */
-
-const START_DEF = {
-  P:[450,470], C:[450,617],
-  "1B":[630,420], "2B":[552,346],
-  "3B":[268,418], SS:[345,347],
-  LF:[238,204], CF:[450,150], RF:[666,204]
-};
-
-const LABELS = {
-  P:"投手", C:"捕手",
-  "1B":"一壘手", "2B":"二壘手",
-  "3B":"三壘手", SS:"游擊手",
-  LF:"左外野手", CF:"中外野手", RF:"右外野手"
-};
-
-const HOME=[450,585];
-const FIRST=[600,440];
-const SECOND=[450,290];
-const THIRD=[300,440];
-
-const SCENES = [
-  {
-    name:"滾地球傳一壘",
-    description:"打者擊出游擊方向滾地球，守備員嘗試在打者抵達前完成封殺。",
-    steps:[
-      "打者準備擊球",
-      "球朝游擊方向滾動",
-      "游擊手接球",
-      "游擊手傳向一壘",
-      "一壘手嘗試完成封殺"
-    ],
-    frames:[
-      {ball:HOME,r:{B:HOME}},
-      {ball:[360,389],r:{B:[490,551]},d:{SS:[345,367]}},
-      {ball:[331,365],r:{B:[525,515]},d:{SS:[331,365]}},
-      {ball:[600,440],r:{B:[561,475]},d:{"1B":FIRST}},
-      {ball:FIRST,r:{B:[586,455]}}
-    ],
-    question:"什麼條件下可以封殺打者跑者？",
-    choices:["持球先觸及一壘","只要接球就出局","球落地就出局"],
-    answer:0,
-    explanation:"守備員必須持球先觸及一壘，且早於打者跑者抵達。"
-  },
-  {
-    name:"高飛球接殺",
-    description:"左外野手判斷落點、移動並嘗試接住高飛球。",
-    steps:[
-      "打者準備擊球",
-      "球飛向左外野",
-      "外野手判斷落點",
-      "外野手接球",
-      "完成接殺"
-    ],
-    frames:[
-      {ball:HOME,r:{B:HOME}},
-      {ball:[345,300],r:{B:[488,550]},d:{LF:[254,204]}},
-      {ball:[260,205],d:{LF:[250,193]},r:{B:[519,512]}},
-      {ball:[250,193]},
-      {ball:[250,193]}
-    ],
-    question:"高飛球在落地前被合法接住，通常代表什麼？",
-    choices:["保送","接殺出局","自動得分"],
-    answer:1,
-    explanation:"守備員合法接住尚未落地的飛球，可使打者出局。"
-  },
-  {
-    name:"一壘補位",
-    description:"一壘手離壘處理來球，投手移動到一壘進行補位。",
-    steps:[
-      "守備員準備",
-      "球打向一壘側",
-      "一壘手離壘接球",
-      "投手跑向一壘",
-      "嘗試完成封殺"
-    ],
-    frames:[
-      {ball:HOME,r:{B:HOME}},
-      {ball:[631,441],r:{B:[491,553]},d:{"1B":[645,424]}},
-      {ball:[684,400],r:{B:[526,516]},d:{"1B":[684,400],P:[525,475]}},
-      {ball:FIRST,r:{B:[562,479]},d:{P:FIRST}},
-      {ball:FIRST,r:{B:[585,455]}}
-    ],
-    question:"一壘手離壘接球時，誰可能負責補一壘？",
-    choices:["投手","左外野手","捕手一定要補"],
-    answer:0,
-    explanation:"此情境示範投手補位。實際仍須依球隊戰術與球路調整。"
-  },
-  {
-    name:"外野中繼回傳",
-    description:"球進入中外野，透過內野中繼員回傳，減少不必要的長傳。",
-    steps:[
-      "打者擊球",
-      "球進入中外野",
-      "內野手準備中繼",
-      "外野傳給中繼員",
-      "中繼員回傳二壘"
-    ],
-    frames:[
-      {ball:HOME,r:{B:HOME}},
-      {ball:[455,185],r:{B:[505,533]},d:{CF:[455,185]}},
-      {ball:[455,185],r:{B:FIRST},d:{SS:[425,344],"2B":[460,303]}},
-      {ball:[425,344],r:{B:[548,389]}},
-      {ball:SECOND,r:{B:[504,337]}}
-    ],
-    question:"外野回傳時安排中繼員有什麼目的？",
-    choices:["讓每個人都碰球","協助快速且準確回傳","讓跑者自動出局"],
-    answer:1,
-    explanation:"中繼員協助外野球員將球傳往適當目標，實際傳球方式需視場上情況決定。"
-  },
-  {
-    name:"一壘有人嘗試雙殺",
-    description:"一壘有人，游擊手嘗試先傳二壘，再傳一壘取得雙殺機會。",
-    steps:[
-      "一壘有人，打者準備",
-      "打出游擊方向滾地球",
-      "游擊手接球",
-      "先傳二壘封殺前位跑者",
-      "再傳一壘嘗試雙殺"
-    ],
-    frames:[
-      {ball:HOME,r:{B:HOME,R1:FIRST}},
-      {ball:[351,379],r:{B:[487,552],R1:[560,400]},d:{SS:[340,376]}},
-      {ball:[340,376],r:{B:[524,516],R1:[506,347]},d:{"2B":SECOND}},
-      {ball:SECOND,r:{B:[562,482],R1:[477,317]}},
-      {ball:FIRST,r:{B:[586,457]}}
-    ],
-    question:"這個情境中，先傳二壘的主要目的是？",
-    choices:["封殺被迫進壘的跑者","因為二壘一定比較安全","先把球傳到外野"],
-    answer:0,
-    explanation:"一壘跑者具有被迫往二壘進壘的義務，可視球路及時間嘗試先完成二壘封殺。"
-  },
-  {
-    name:"三壘有人高飛球回本壘",
-    description:"左外野接殺後，三壘跑者嘗試合法再觸壘並推進本壘。",
-    steps:[
-      "三壘有人",
-      "球飛往左外野",
-      "外野手接殺",
-      "跑者合法再觸壘後起跑",
-      "外野回傳本壘"
-    ],
-    frames:[
-      {ball:HOME,r:{B:HOME,R3:THIRD}},
-      {ball:[320,285],r:{R3:THIRD},d:{LF:[249,200]}},
-      {ball:[249,200],r:{R3:THIRD}},
-      {ball:[361,355],r:{R3:[357,504]},d:{SS:[361,355]}},
-      {ball:HOME,r:{R3:[424,564]},d:{C:[450,600]}}
-    ],
-    question:"接殺後，三壘跑者想推進本壘時，需要注意什麼？",
-    choices:["直接起跑不必看球","合法再觸壘","一定不能進壘"],
-    answer:1,
-    explanation:"跑者須符合再觸壘等規則。能否安全到達本壘，仍取決於守備回傳及跑者到達時機。"
-  }
-];
-
-/* =========================================
-   4. 守備動畫繪製
-========================================= */
-
-let animationStop = null;
-
-function scenesPage() {
-  return header(
-    "守備情境動畫",
-    "觀察守備員移動、球的飛行與傳球路線。",
-    "能說明不同情境中的守備選擇與隊友配合。"
-  ) + `
-  <div class="content">
-    <h2>選擇守備情境</h2>
-
-    <div class="scene-list" id="sceneButtons"></div>
-
-    <div class="stage">
-      <canvas id="court" width="960" height="570"
-        aria-label="壘球守備情境動畫"></canvas>
-
-      <div class="controls">
-        <button id="play">暫停</button>
-        <button id="restart">重播</button>
-        <button id="prev">上一步</button>
-        <button id="next">下一步</button>
-        <button id="speed">1× 速度</button>
-        <button id="lines">隱藏動線</button>
-      </div>
-
-      <input type="range" id="timeline"
-        min="0" max="1000" value="0"
-        aria-label="動畫播放進度">
-    </div>
-
-    <h3 id="sceneTitle"></h3>
-    <p id="sceneDescription"></p>
-
-    <div class="info">
-      <strong id="stepTitle"></strong>
-      <p id="stepDescription"></p>
-    </div>
-
-    <div id="sceneQuiz"></div>
-  </div>`;
-}
-
-function initScenes() {
-  const canvas = $("court");
-  const ctx = canvas.getContext("2d");
-
-  let selected = 0;
-  let time = 0;
-  let playing = true;
-  let speed = 1;
-  let showLines = true;
-  let lastTime = performance.now();
-  let running = true;
-
-  const duration = 2000;
-
-  function lerp(a,b,t) { return a+(b-a)*t; }
-
-  function mix(a,b,t) {
-    return [lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
-  }
-
-  function project(point, height=0) {
-    return {
-      x:480+(point[0]-450)*.88,
-      y:515-(585-point[1])*.83-height*50
-    };
-  }
-
-  function line(a,b,color,width=3,dash=[]) {
-    ctx.beginPath();
-    ctx.setLineDash(dash);
-    ctx.moveTo(a.x,a.y);
-    ctx.lineTo(b.x,b.y);
-    ctx.strokeStyle=color;
-    ctx.lineWidth=width;
-    ctx.lineCap="round";
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  function polygon(points,fill,stroke) {
-    ctx.beginPath();
-    points.forEach((p,i) => {
-      i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);
-    });
-    ctx.closePath();
-    ctx.fillStyle=fill;
-    ctx.fill();
-    if(stroke) {
-      ctx.strokeStyle=stroke;
-      ctx.lineWidth=2;
-      ctx.stroke();
-    }
-  }
-
-  function drawField() {
-    const bg=ctx.createLinearGradient(0,0,0,570);
-    bg.addColorStop(0,"#123c42");
-    bg.addColorStop(1,"#14392f");
-    ctx.fillStyle=bg;
-    ctx.fillRect(0,0,960,570);
-
-    // 具透視感的草地與外野
-    ctx.fillStyle="#2e7656";
-    ctx.beginPath();
-    ctx.moveTo(480,520);
-    ctx.lineTo(90,180);
-    ctx.quadraticCurveTo(480,-50,870,180);
-    ctx.closePath();
-    ctx.fill();
-
-    // 球場草紋
-    ctx.save();
-    ctx.globalAlpha=.08;
-    ctx.strokeStyle="#e0ffd7";
-    for(let i=0;i<13;i++) {
-      ctx.beginPath();
-      ctx.moveTo(i*92-100,100);
-      ctx.lineTo(i*92+220,560);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    polygon([
-      {x:480,y:520},{x:675,y:375},
-      {x:480,y:235},{x:285,y:375}
-    ],"#b78260");
-
-    polygon([
-      {x:480,y:510},{x:625,y:375},
-      {x:480,y:275},{x:335,y:375}
-    ],"#4b916c","#e9eddc");
-
-    // 壘線
-    const bases=[HOME,FIRST,SECOND,THIRD,HOME];
-    for(let i=0;i<4;i++) {
-      line(project(bases[i]),project(bases[i+1]),"#f6f3df",2);
-    }
-
-    // 壘包
-    [["本壘",HOME],["一壘",FIRST],
-     ["二壘",SECOND],["三壘",THIRD]].forEach(([name,p]) => {
-      const v=project(p);
-      polygon([
-        {x:v.x,y:v.y-7},{x:v.x+7,y:v.y},
-        {x:v.x,y:v.y+7},{x:v.x-7,y:v.y}
-      ],"#fffaf0");
-
-      ctx.font="bold 13px system-ui";
-      ctx.textAlign="center";
-      ctx.fillStyle="#fff";
-      ctx.fillText(name,v.x,v.y+30);
-    });
-
-    // 投手位置
-    const mound=project([450,470]);
-    ctx.fillStyle="#cda17e";
-    ctx.beginPath();
-    ctx.ellipse(mound.x,mound.y,15,7,0,0,Math.PI*2);
-    ctx.fill();
-  }
-
-  function drawPlayer(point,label,isRunner=false) {
-    const p=project(point);
-    const color=isRunner?"#ffae7c":"#83cffa";
-
-    // 地面陰影
-    ctx.fillStyle="#092e2990";
-    ctx.beginPath();
-    ctx.ellipse(p.x+4,p.y+3,14,5,0,0,Math.PI*2);
-    ctx.fill();
-
-    // 雙腿
-    line({x:p.x-5,y:p.y-12},{x:p.x-7,y:p.y},
-         "#24404b",5);
-    line({x:p.x+5,y:p.y-12},{x:p.x+7,y:p.y},
-         "#24404b",5);
-
-    // 身體
-    const g=ctx.createLinearGradient(
-      p.x-12,p.y-30,p.x+12,p.y-10
-    );
-    g.addColorStop(0,isRunner?"#ad643c":"#226489");
-    g.addColorStop(.5,color);
-    g.addColorStop(1,isRunner?"#c97750":"#347b9e");
-
-    ctx.fillStyle=g;
-    ctx.beginPath();
-    ctx.roundRect(p.x-12,p.y-31,24,23,7);
-    ctx.fill();
-
-    // 頭部
-    ctx.fillStyle="#e6b58a";
-    ctx.beginPath();
-    ctx.arc(p.x,p.y-37,9,0,Math.PI*2);
-    ctx.fill();
-
-    ctx.fillStyle=isRunner?"#a56743":"#174c69";
-    ctx.beginPath();
-    ctx.arc(p.x,p.y-40,9,Math.PI,Math.PI*2);
-    ctx.fill();
-
-    ctx.font="bold 11px system-ui";
-    ctx.textAlign="center";
-    const width=ctx.measureText(label).width+14;
-
-    ctx.fillStyle="#102e35e8";
-    ctx.beginPath();
-    ctx.roundRect(p.x-width/2,p.y-67,width,18,5);
-    ctx.fill();
-
-    ctx.fillStyle="white";
-    ctx.fillText(label,p.x,p.y-54);
-  }
-
-  function drawBall(point, height) {
-    const p=project(point,height);
-
-    ctx.save();
-    ctx.shadowColor="#fff3a7";
-    ctx.shadowBlur=15;
-
-    ctx.fillStyle="#fff5be";
-    ctx.beginPath();
-    ctx.arc(p.x,p.y,7,0,Math.PI*2);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function sceneFrame(index) {
-    const scene=SCENES[selected];
-
-    const defenders={...START_DEF};
-    const runners={};
-
-    for(let i=0;i<=index;i++) {
-      Object.assign(defenders,scene.frames[i].d||{});
-      Object.assign(runners,scene.frames[i].r||{});
-    }
-
-    return {
-      defenders,runners,
-      ball:scene.frames[index].ball
-    };
-  }
-
-  function draw() {
-    const scene=SCENES[selected];
-    const max=scene.frames.length-1;
-    const pos=Math.max(0,Math.min(max,time/duration));
-
-    const i=Math.floor(pos);
-    const j=Math.min(max,i+1);
-    const t=pos-i;
-    const smooth=t*t*(3-2*t);
-
-    const A=sceneFrame(i);
-    const B=sceneFrame(j);
-
-    drawField();
-
-    const actors=[];
-
-    Object.keys(START_DEF).forEach(id=>{
-      actors.push({
-        point:mix(A.defenders[id],B.defenders[id],smooth),
-        label:LABELS[id],runner:false
-      });
-    });
-
-    const ids=new Set([
-      ...Object.keys(A.runners),
-      ...Object.keys(B.runners)
-    ]);
-
-    ids.forEach(id=>{
-      const a=A.runners[id]||B.runners[id];
-      const b=B.runners[id]||a;
-      actors.push({
-        point:mix(a,b,smooth),
-        label:id==="B"?"打者":"跑者",runner:true
-      });
-    });
-
-    // 移動動線
-    if(showLines && i<max) {
-      Object.keys(START_DEF).forEach(id=>{
-        const a=A.defenders[id],b=B.defenders[id];
-        if(Math.hypot(a[0]-b[0],a[1]-b[1])>5) {
-          line(project(a),project(b),"#8aeccf",2,[5,7]);
-        }
-      });
-
-      ids.forEach(id=>{
-        const a=A.runners[id]||B.runners[id];
-        const b=B.runners[id]||a;
-        if(Math.hypot(a[0]-b[0],a[1]-b[1])>5) {
-          line(project(a),project(b),"#ffc08c",2,[6,7]);
-        }
-      });
-
-      if(Math.hypot(
-        A.ball[0]-B.ball[0],
-        A.ball[1]-B.ball[1]
-      )>5) {
-        line(project(A.ball),project(B.ball),
-             "#ffe4a3",3);
-      }
-    }
-
-    // 由遠到近，避免前方人物被後方遮住
-    actors.sort((a,b)=>a.point[1]-b.point[1]);
-    actors.forEach(a=>drawPlayer(a.point,a.label,a.runner));
-
-    const ball=mix(A.ball,B.ball,smooth);
-    const high=(selected===1||selected===5)?1.3:.45;
-
-    drawBall(ball,Math.sin(Math.PI*t)*high);
-
-    ctx.fillStyle="#092e33d9";
-    ctx.beginPath();
-    ctx.roundRect(15,15,240,38,9);
-    ctx.fill();
-
-    ctx.fillStyle="#dcf5e4";
-    ctx.font="bold 15px system-ui";
-    ctx.textAlign="left";
-    ctx.fillText(scene.name,27,40);
-
-    $("timeline").value=Math.round(pos/max*1000);
-
-    $("stepTitle").textContent=
-      `STEP ${Math.min(max,i)+1} / ${scene.frames.length}`;
-
-    $("stepDescription").textContent=scene.steps[i];
-  }
-
-  function selectScene(index) {
-    selected=index;
-    time=0;
-    playing=true;
-
-    $("sceneTitle").textContent=SCENES[index].name;
-    $("sceneDescription").textContent=
-      SCENES[index].description;
-
-    document.querySelectorAll("[data-scene]").forEach(b=>{
-      b.classList.toggle("active",
-        Number(b.dataset.scene)===index);
-    });
-
-    const s=SCENES[index];
-    $("sceneQuiz").innerHTML=question(
-      s.question,s.choices,s.answer,s.explanation
-    );
-
-    bindQuestions();
-    $("play").textContent="暫停";
-    draw();
-  }
-
-  $("sceneButtons").innerHTML=
-    SCENES.map((s,i)=>
-      `<button data-scene="${i}">${i+1}. ${s.name}</button>`
-    ).join("");
-
-  document.querySelectorAll("[data-scene]").forEach(b=>{
-    b.onclick=()=>selectScene(Number(b.dataset.scene));
-  });
-
-  $("play").onclick=()=>{
-    if(time>=duration*4)time=0;
-    playing=!playing;
-    $("play").textContent=playing?"暫停":"播放";
-  };
-
-  $("restart").onclick=()=>{
-    time=0;
-    playing=true;
-    $("play").textContent="暫停";
-  };
-
-  $("prev").onclick=()=>{
-    playing=false;
-    const n=Math.ceil(time/duration-.001)-1;
-    time=Math.max(0,n*duration);
-    $("play").textContent="播放";
-    draw();
-  };
-
-  $("next").onclick=()=>{
-    playing=false;
-    const n=Math.floor(time/duration+.001)+1;
-    time=Math.min(4,n)*duration;
-    $("play").textContent="播放";
-    draw();
-  };
-
-  $("speed").onclick=()=>{
-    speed=speed===1?1.5:speed===1.5?.5:1;
-    $("speed").textContent=speed+"× 速度";
-  };
-
-  $("lines").onclick=()=>{
-    showLines=!showLines;
-    $("lines").textContent=
-      showLines?"隱藏動線":"顯示動線";
-    draw();
-  };
-
-  $("timeline").oninput=e=>{
-    playing=false;
-    time=Number(e.target.value)/1000*duration*4;
-    $("play").textContent="播放";
-    draw();
-  };
-
-  selectScene(0);
-
-  function loop(now) {
-    if(!running)return;
-
-    const dt=Math.max(0,Math.min(60,now-lastTime));
-    lastTime=now;
-
-    if(playing) {
-      time+=dt*speed;
-      if(time>=duration*4) {
-        time=duration*4;
-        playing=false;
-        $("play").textContent="播放";
-      }
-    }
-
-    draw();
-    requestAnimationFrame(loop);
-  }
-
-  requestAnimationFrame(loop);
-
-  animationStop=()=>{running=false};
-}
-
-/* =========================================
-   5. 第一視角 3D 球場
-========================================= */
-
-function fpsPage() {
-  return header(
-    "第一視角 3D 球場",
-    "從球員所在位置探索球場，練習移動與守備方向判斷。",
-    "能辨認所在位置，並移動到指定補位目標。"
-  ) + `
-  <div class="content">
-    <h2>第一視角球場探索</h2>
-    <p>
-      電腦：WASD 或方向鍵移動，
-      滑鼠拖曳畫面可轉向。
-      手機：可使用下方方向按鈕移動。
-    </p>
-
-    <div class="controls">
-      <select id="fpMode" class="btn">
-        <option value="explore">自由探索球場</option>
-        <option value="cover">投手補一壘</option>
-        <option value="double">游擊手往二壘補位</option>
-        <option value="relay">外野往中繼位置移動</option>
-      </select>
-      <button class="btn" id="fpReset">重置位置</button>
-    </div>
-
-    <div class="stage">
-      <canvas id="fpCanvas" width="960" height="540"
-        tabindex="0"
-        aria-label="第一視角球場"></canvas>
-    </div>
-
-    <div class="touch-controls">
-      <button data-move="ArrowLeft">←</button>
-      <button data-move="ArrowUp">↑</button>
-      <button data-move="ArrowDown">↓</button>
-      <button data-move="ArrowRight">→</button>
-    </div>
-
-    <div class="info">
-      <strong id="fpStatus">自由探索</strong>
-      <p id="fpInstruction">可移動並觀察球場。</p>
-      <p id="fpPosition"></p>
-    </div>
-
-    <div class="note">
-      此為簡化的第一視角 3D 教學場景。
-      它用來認識場地與補位方向，
-      尚不是包含接球與即時傳球操作的完整遊戲。
-    </div>
-  </div>`;
-}
-
-function initFPS() {
-  const canvas=$("fpCanvas");
-  const ctx=canvas.getContext("2d");
-  const W=canvas.width,H=canvas.height;
-
-  let camera={x:0,z:-8,yaw:0,pitch:0};
-  let keys={};
-  let mode="explore";
-  let dragging=false;
-  let lastX=0,lastY=0;
-  let running=true;
-  let lastTime=performance.now();
-
-  const bases={
-    "本壘":[0,0],
-    "一壘":[24,24],
-    "二壘":[0,48],
-    "三壘":[-24,24]
-  };
-
-  const players=[
-    {name:"投手",x:0,z:20},
-    {name:"捕手",x:0,z:-4},
-    {name:"一壘手",x:30,z:27},
-    {name:"二壘手",x:13,z:38},
-    {name:"三壘手",x:-30,z:27},
-    {name:"游擊手",x:-13,z:38},
-    {name:"左外野",x:-40,z:80},
-    {name:"中外野",x:0,z:90},
-    {name:"右外野",x:40,z:80}
+(function () {
+  "use strict";
+
+  /* =========================================================
+     一、基礎設定
+  ========================================================= */
+
+  const KEY = "softball_assessment_v3";
+
+  const NEW_MODULES = [
+    ["field", "球場認識"],
+    ["rules", "基本規則"],
+    ["skills", "基本動作"],
+    ["positions", "守位與職責"]
   ];
 
-  const missions={
-    explore:{
-      start:[0,-8],yaw:0,target:null,
-      text:"自由探索球場，觀察壘包與守備位置。"
+  const OLD_MODULES = [
+    ["coverage", "補位與戰術"],
+    ["tactics", "守備情境動畫"],
+    ["firstperson", "第一視角 3D"]
+  ];
+
+  const NEW_SKILLS = [
+    {
+      title: "準備姿勢",
+      detail: "膝蓋微彎、重心適當降低，能隨時啟動接球。"
     },
-    cover:{
-      start:[0,20],yaw:.8,target:[24,24],
-      text:"你是投手。請往一壘方向移動，完成補位。"
+    {
+      title: "滾地球接捕",
+      detail: "能移動到來球路線，降低手套位置並穩定接球。"
     },
-    double:{
-      start:[-14,38],yaw:.8,target:[0,48],
-      text:"你是游擊手。請往二壘方向移動，準備封殺跑者。"
+    {
+      title: "基本接球",
+      detail: "眼睛追蹤來球，能正確使用手套接住適當高度的傳球。"
     },
-    relay:{
-      start:[0,85],yaw:3.14,target:[0,56],
-      text:"你在中外野。請向內野移動至中繼位置。"
+    {
+      title: "基本傳球",
+      detail: "能朝目標跨步、完成傳球動作，並控制方向。"
+    },
+    {
+      title: "動作後恢復守備",
+      detail: "傳接球後能保持平衡，並快速回到可繼續守備的姿勢。"
     }
-  };
+  ];
 
-  function reset() {
-    const m=missions[mode];
+  /* =========================================================
+     二、新隊員認知測驗：10 題，至少 8 題正確
+  ========================================================= */
 
-    camera.x=m.start[0];
-    camera.z=m.start[1];
-    camera.yaw=m.yaw;
-    camera.pitch=0;
+  const NEW_QUESTIONS = [
+    {
+      q: "負責接投手投球，並處理本壘附近守備的是誰？",
+      options: ["捕手", "游擊手", "中外野手"],
+      correct: 0,
+      why: "捕手主要負責接捕投球、本壘周邊守備，也會協助場上溝通。"
+    },
+    {
+      q: "二壘與三壘之間的內野區域，通常由誰主要負責？",
+      options: ["一壘手", "游擊手", "右外野手"],
+      correct: 1,
+      why: "游擊手通常負責二、三壘之間的守備區域，並參與補位與雙殺。"
+    },
+    {
+      q: "接到隊友傳球，在一壘完成封殺，是哪個守位的常見職責？",
+      options: ["一壘手", "左外野手", "捕手"],
+      correct: 0,
+      why: "一壘手的重要職責之一，是接住傳向一壘的球完成出局。"
+    },
+    {
+      q: "主要負責中外野來球，並支援左右外野的守備員是誰？",
+      options: ["二壘手", "三壘手", "中外野手"],
+      correct: 2,
+      why: "中外野手需要判斷大範圍飛球與滾地球，也需協助外野溝通。"
+    },
+    {
+      q: "在投手板附近開始投球，並處理投手前方來球的是誰？",
+      options: ["投手", "捕手", "右外野手"],
+      correct: 0,
+      why: "投手負責投球，也必須參與投手周圍的守備與補位。"
+    },
+    {
+      q: "二壘附近的守備、封殺及雙殺轉傳，常由誰參與？",
+      options: ["左外野手", "二壘手", "捕手"],
+      correct: 1,
+      why: "二壘手需處理二壘附近來球，並與游擊手合作完成補位及雙殺。"
+    },
+    {
+      q: "三壘側強勁滾地球與部分短打，通常由誰優先處理？",
+      options: ["三壘手", "中外野手", "一壘手"],
+      correct: 0,
+      why: "三壘手需快速反應三壘側來球，兼顧三壘附近的壘包守備。"
+    },
+    {
+      q: "左外野方向的高飛球，通常由誰優先判斷接捕？",
+      options: ["右外野手", "左外野手", "投手"],
+      correct: 1,
+      why: "左外野手主要負責左外野防區，實際接球仍須與附近隊友溝通。"
+    },
+    {
+      q: "當球靠近本壘、跑者可能得分時，哪個守位通常負責本壘接球守備？",
+      options: ["捕手", "游擊手", "二壘手"],
+      correct: 0,
+      why: "捕手通常負責本壘附近的接球與處理，但仍需要隊友適當回傳。"
+    },
+    {
+      q: "一壘手為了處理滾地球離開一壘時，誰可能需要依球路補一壘？",
+      options: ["投手", "只需要觀眾", "打者"],
+      correct: 0,
+      why: "投手可依球路與隊伍分工補一壘，確保接球後仍有守備員可完成出局。"
+    }
+  ];
 
-    $("fpInstruction").textContent=m.text;
-    $("fpStatus").textContent="目前模式："+$("fpMode").selectedOptions[0].text;
+  /* =========================================================
+     三、舊隊員戰術情境：5 題
+     每題同時檢核：
+     1. 戰術決策
+     2. 溝通口令
+     3. 幹部現場觀察
+  ========================================================= */
+
+  const OLD_SCENARIOS = [
+    {
+      title: "情境一｜一壘有人、游擊方向滾地球",
+      description:
+        "無人出局，一壘有跑者。滾地球打向游擊方向，游擊手有機會穩定接球。",
+      decisions: [
+        "視接球位置與時間，優先嘗試二壘封殺，再評估雙殺",
+        "不看跑者位置，直接把球丟往本壘",
+        "所有守備員一起追球"
+      ],
+      decisionCorrect: 0,
+      calls: [
+        "大家隨便！",
+        "二壘！二壘！",
+        "不用說話"
+      ],
+      callCorrect: 1,
+      why: "一壘跑者受到迫進限制，二壘可能有封殺機會。是否形成雙殺，仍取決於球路及傳球時間。"
+    },
+    {
+      title: "情境二｜一壘手離壘處理滾地球",
+      description:
+        "球打到一壘前方，一壘手向前處理來球，原本的一壘壘包暫時無人。",
+      decisions: [
+        "其他守備員都站在原地",
+        "投手依球路迅速往一壘補位",
+        "一壘手不處理球，直接離場"
+      ],
+      decisionCorrect: 1,
+      calls: [
+        "不用溝通",
+        "讓球自己滾",
+        "我補一壘！傳這裡！"
+      ],
+      callCorrect: 2,
+      why: "一壘手離壘時，投手可依戰術分工補位，讓接球者有明確傳球目標。"
+    },
+    {
+      title: "情境三｜中外野安打與回傳",
+      description:
+        "一壘有人，打者擊出中外野安打；外野手接球後，跑者可能繼續推進。",
+      decisions: [
+        "不看跑者，任意長傳",
+        "觀察跑者與壘包，由適當的中繼員協助回傳",
+        "整個內野全部跑到外野"
+      ],
+      decisionCorrect: 1,
+      calls: [
+        "中繼！看跑者！",
+        "不要接球！",
+        "全員停止移動！"
+      ],
+      callCorrect: 0,
+      why: "外野回傳需要觀察跑者位置，透過中繼及明確溝通提高傳球效率。"
+    },
+    {
+      title: "情境四｜三壘跑者遇到外野飛球",
+      description:
+        "一人出局，三壘有人。打者擊出外野飛球，外野手可能接殺，攻方想搶分。",
+      decisions: [
+        "跑者無須觀察球，直接跑回本壘",
+        "跑者可從三壘直接抄近路回本壘",
+        "先觀察接殺與再觸壘要求，再評估是否推進"
+      ],
+      decisionCorrect: 2,
+      calls: [
+        "接殺後確認回壘，再判斷是否衝本壘！",
+        "不用管規則！",
+        "全部停在休息區！"
+      ],
+      callCorrect: 0,
+      why: "飛球被合法接殺後，跑者必須符合再觸壘要求，才能合法推進。"
+    },
+    {
+      title: "情境五｜三壘側短打的守備合作",
+      description:
+        "無人出局，打者短打到三壘側。三壘手往前接球，其他守備員需要同步反應。",
+      decisions: [
+        "三壘手處理來球，其他隊友依事先分工補位並判斷傳球目標",
+        "所有人都追同一顆球，不需要補位",
+        "等跑者到達壘包後才開始移動"
+      ],
+      decisionCorrect: 0,
+      calls: [
+        "誰接都可以，不用說話",
+        "我處理！其他人補位！",
+        "別管跑者！"
+      ],
+      callCorrect: 1,
+      why: "短打需要分工、補位及明確口令。真正的傳球目標須依跑者速度與球的位置判斷。"
+    }
+  ];
+
+  /* =========================================================
+     四、儲存資料
+     注意：此版本儲存在使用者自己的瀏覽器
+  ========================================================= */
+
+  function blankState() {
+    return {
+      role: "new",
+
+      player: {
+        new: "",
+        old: ""
+      },
+
+      assessor: {
+        new: "",
+        old: ""
+      },
+
+      newAnswers: Array(10).fill(null),
+      newSubmitted: false,
+
+      newSkills: Array(5).fill(false),
+
+      oldDecisions: Array(5).fill(null),
+      oldCalls: Array(5).fill(null),
+      oldSubmitted: false,
+
+      oldObserved: Array(5).fill(false),
+
+      practice: {
+        new: false,
+        old: false
+      },
+
+      verified: {
+        new: null,
+        old: null
+      }
+    };
   }
 
-  // 將場上的三維位置換算成螢幕座標
-  function perspective(x,y,z) {
-    const dx=x-camera.x;
-    const dz=z-camera.z;
+  function loadState() {
+    const base = blankState();
 
-    const co=Math.cos(camera.yaw);
-    const si=Math.sin(camera.yaw);
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(KEY) || "null"
+      );
 
-    const side=dx*co-dz*si;
-    const front=dx*si+dz*co;
-    const up=y-1.7;
+      if (!saved || typeof saved !== "object") {
+        return base;
+      }
 
-    const cp=Math.cos(camera.pitch);
-    const sp=Math.sin(camera.pitch);
+      return {
+        ...base,
+        ...saved,
 
-    const height=up*cp-front*sp;
-    const depth=up*sp+front*cp;
+        player: {
+          ...base.player,
+          ...(saved.player || {})
+        },
 
-    if(depth<=.2)return null;
+        assessor: {
+          ...base.assessor,
+          ...(saved.assessor || {})
+        },
 
-    const scale=650/depth;
+        practice: {
+          ...base.practice,
+          ...(saved.practice || {})
+        },
+
+        verified: {
+          ...base.verified,
+          ...(saved.verified || {})
+        },
+
+        newAnswers:
+          validArray(saved.newAnswers, 10, null),
+
+        newSkills:
+          validArray(saved.newSkills, 5, false),
+
+        oldDecisions:
+          validArray(saved.oldDecisions, 5, null),
+
+        oldCalls:
+          validArray(saved.oldCalls, 5, null),
+
+        oldObserved:
+          validArray(saved.oldObserved, 5, false)
+      };
+    } catch (error) {
+      return base;
+    }
+  }
+
+  function validArray(value, length, fallback) {
+    if (!Array.isArray(value)) {
+      return Array(length).fill(fallback);
+    }
+
+    return Array.from(
+      { length },
+      (_, index) =>
+        value[index] === undefined
+          ? fallback
+          : value[index]
+    );
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(
+        KEY,
+        JSON.stringify(state)
+      );
+    } catch (error) {
+      console.warn(
+        "無法儲存檢核紀錄：",
+        error
+      );
+    }
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]
+    );
+  }
+
+  /* =========================================================
+     五、成績計算
+  ========================================================= */
+
+  function newScore() {
+    return NEW_QUESTIONS.reduce(
+      (score, question, index) =>
+        score + (
+          state.newAnswers[index] === question.correct
+            ? 1
+            : 0
+        ),
+      0
+    );
+  }
+
+  function oldOnlineCorrect(index) {
+    const question = OLD_SCENARIOS[index];
+
+    return (
+      state.oldDecisions[index] === question.decisionCorrect &&
+      state.oldCalls[index] === question.callCorrect
+    );
+  }
+
+  function oldOnlineScore() {
+    return OLD_SCENARIOS.reduce(
+      (score, _, index) =>
+        score + (oldOnlineCorrect(index) ? 1 : 0),
+      0
+    );
+  }
+
+  function oldCompleteScore() {
+    if (!state.oldSubmitted) {
+      return 0;
+    }
+
+    return OLD_SCENARIOS.reduce(
+      (score, _, index) =>
+        score + (
+          oldOnlineCorrect(index) &&
+          state.oldObserved[index]
+            ? 1
+            : 0
+        ),
+      0
+    );
+  }
+
+  function assignedModules(role) {
+    return role === "new"
+      ? NEW_MODULES
+      : OLD_MODULES;
+  }
+
+  function moduleStatus(role) {
+    const items = assignedModules(role);
+
+    // 使用原網站已有的 completed Set
+    const done = items.filter(
+      ([id]) => completed.has(id)
+    ).length;
 
     return {
-      x:W/2+side*scale,
-      y:H/2-height*scale,
-      depth,scale
+      done,
+      total: items.length,
+      pass: done === items.length
     };
   }
 
-  function line3(a,b,color,width=2) {
-    const p=perspective(...a);
-    const q=perspective(...b);
-
-    if(!p||!q)return;
-
-    ctx.beginPath();
-    ctx.moveTo(p.x,p.y);
-    ctx.lineTo(q.x,q.y);
-    ctx.strokeStyle=color;
-    ctx.lineWidth=width;
-    ctx.stroke();
-  }
-
-  function groundPolygon(points,color) {
-    // 近裁切面，避免走進場地時整片草地消失。
-    const transformed=points.map(([x,y,z])=>{
-      const dx=x-camera.x, dz=z-camera.z;
-      const co=Math.cos(camera.yaw);
-      const si=Math.sin(camera.yaw);
-      const side=dx*co-dz*si;
-      const forward=dx*si+dz*co;
-      const up=y-1.7;
-      const cp=Math.cos(camera.pitch);
-      const sp=Math.sin(camera.pitch);
-      return {
-        x:side,
-        y:up*cp-forward*sp,
-        z:up*sp+forward*cp
-      };
-    });
-
-    const clipped=[];
-    const near=.25;
-    let previous=transformed[transformed.length-1];
-
-    transformed.forEach(current=>{
-      const a=previous.z>=near;
-      const b=current.z>=near;
-
-      if(a!==b){
-        const t=(near-previous.z)/(current.z-previous.z);
-        clipped.push({
-          x:previous.x+(current.x-previous.x)*t,
-          y:previous.y+(current.y-previous.y)*t,
-          z:near
-        });
-      }
-
-      if(b)clipped.push(current);
-      previous=current;
-    });
-
-    if(clipped.length<3)return;
-
-    ctx.beginPath();
-
-    clipped.forEach((p,i)=>{
-      const x=W/2+p.x*650/p.z;
-      const y=H/2-p.y*650/p.z;
-
-      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
-    });
-
-    ctx.closePath();
-    ctx.fillStyle=color;
-    ctx.fill();
-  }
-
-  function drawPlayer(player) {
-    const foot=perspective(player.x,0,player.z);
-    const head=perspective(player.x,2,player.z);
-
-    if(!foot||!head)return;
-
-    const height=foot.y-head.y;
-    if(height<=0)return;
-
-    const size=Math.max(4,height*.16);
-
-    // 腿
-    ctx.strokeStyle="#243f42";
-    ctx.lineWidth=Math.max(2,size*.6);
-
-    ctx.beginPath();
-    ctx.moveTo(foot.x-size/2,foot.y);
-    ctx.lineTo(foot.x-size/2,head.y+height*.55);
-    ctx.moveTo(foot.x+size/2,foot.y);
-    ctx.lineTo(foot.x+size/2,head.y+height*.55);
-    ctx.stroke();
-
-    // 身體
-    ctx.fillStyle="#579cbe";
-    ctx.fillRect(
-      foot.x-size,
-      head.y+height*.23,
-      size*2,
-      height*.42
+  function resultFor(role) {
+    const modules = moduleStatus(role);
+    const verified = Boolean(
+      state.verified[role]
     );
 
-    // 頭部
-    ctx.fillStyle="#e7b78d";
-    ctx.beginPath();
-    ctx.arc(head.x,head.y+size*.6,size*.75,0,Math.PI*2);
-    ctx.fill();
+    const practicePass =
+      state.practice[role] && verified;
 
-    // 名稱
-    if(height>19) {
-      ctx.font="bold 13px system-ui";
-      ctx.textAlign="center";
-      ctx.fillStyle="#ffffff";
-      ctx.strokeStyle="#183b39";
-      ctx.lineWidth=4;
-      ctx.strokeText(player.name,head.x,head.y-8);
-      ctx.fillText(player.name,head.x,head.y-8);
+    if (role === "new") {
+      const score = newScore();
+      const skills = state.newSkills.filter(Boolean).length;
+
+      const knowledgePass =
+        state.newSubmitted && score >= 8;
+
+      const skillPass =
+        skills >= 4 && verified;
+
+      return {
+        knowledgeScore: score,
+        skillScore: skills,
+        knowledgePass,
+        skillPass,
+        modulePass: modules.pass,
+        practicePass,
+        verified,
+        pass:
+          knowledgePass &&
+          skillPass &&
+          modules.pass &&
+          practicePass
+      };
     }
+
+    const onlineScore = oldOnlineScore();
+    const scenarioScore = oldCompleteScore();
+
+    const scenarioPass =
+      state.oldSubmitted &&
+      scenarioScore >= 4 &&
+      verified;
+
+    return {
+      onlineScore,
+      scenarioScore,
+      scenarioPass,
+      modulePass: modules.pass,
+      practicePass,
+      verified,
+      pass:
+        scenarioPass &&
+        modules.pass &&
+        practicePass
+    };
   }
 
-  function draw() {
-    // 天空
-    const sky=ctx.createLinearGradient(0,0,0,H);
-    sky.addColorStop(0,"#8ccbd1");
-    sky.addColorStop(1,"#d2e7d1");
+  /* =========================================================
+     六、評量頁面
+  ========================================================= */
 
-    ctx.fillStyle=sky;
-    ctx.fillRect(0,0,W,H);
+  // 覆寫原網站的評量頁，其餘教材、導覽及動畫保留。
+  window.assessment = function assessmentUpdated() {
+    return (
+      unitHeader(
+        "assessment",
+        "依照教學目標，完成分級學習與實作檢核"
+      ) +
+      target(
+        "新隊員檢核基本守位與動作；舊隊員檢核攻防判斷與團隊溝通。兩者皆需完成指定數位教材及實體練習。"
+      ) +
+      '<div id="assessment-v3" class="asm"></div>'
+    );
+  };
 
-    // 草地
-    groundPolygon([
-      [-200,0,-30],[200,0,-30],
-      [200,0,200],[-200,0,200]
-    ],"#579165");
+  function statusCard(title, passed, detail) {
+    return `
+      <div class="asm-status">
+        <span class="asm-badge ${passed ? "pass" : ""}">
+          ${passed ? "✓ 已達標" : "尚未達標"}
+        </span>
+        <strong>${title}</strong>
+        <small>${detail}</small>
+      </div>
+    `;
+  }
 
-    // 內野土區
-    groundPolygon([
-      [0,.02,0],
-      [29,.02,24],
-      [0,.02,57],
-      [-29,.02,24]
-    ],"#c18e69");
+  function renderSummary(role) {
+    const r = resultFor(role);
+    const modules = moduleStatus(role);
 
-    // 中間草皮
-    groundPolygon([
-      [0,.03,7],
-      [18,.03,24],
-      [0,.03,43],
-      [-18,.03,24]
-    ],"#639a68");
+    if (role === "new") {
+      return `
+        <div class="asm-grid">
+          ${statusCard(
+            "守備認知測驗",
+            r.knowledgePass,
+            `目前 ${r.knowledgeScore}/10 題，須至少 8 題正確`
+          )}
 
-    // 壘包
-    Object.entries(bases).forEach(([name,p])=>{
-      groundPolygon([
-        [p[0]-1,.05,p[1]-1],
-        [p[0]+1,.05,p[1]-1],
-        [p[0]+1,.05,p[1]+1],
-        [p[0]-1,.05,p[1]+1]
-      ],"#fff8e3");
+          ${statusCard(
+            "基本動作檢核",
+            r.skillPass,
+            `目前 ${r.skillScore}/5 項，須至少 4 項且由幹部確認`
+          )}
 
-      const text=perspective(p[0],.8,p[1]);
-      if(text){
-        ctx.font="bold 14px system-ui";
-        ctx.textAlign="center";
-        ctx.fillStyle="#ffffff";
-        ctx.strokeStyle="#164a39";
-        ctx.lineWidth=3;
-        ctx.strokeText(name,text.x,text.y);
-        ctx.fillText(name,text.x,text.y);
+          ${statusCard(
+            "指定數位教材",
+            r.modulePass,
+            `完成 ${modules.done}/${modules.total} 個指定單元`
+          )}
+
+          ${statusCard(
+            "實體練習",
+            r.practicePass,
+            "至少完成 1 項相關練習，並有幹部確認紀錄"
+          )}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="asm-grid">
+        ${statusCard(
+          "攻防戰術與溝通",
+          r.scenarioPass,
+          `線上完整答對 ${r.onlineScore}/5 題；含現場溝通共通過 ${r.scenarioScore}/5 題，須至少 4 題`
+        )}
+
+        ${statusCard(
+          "幹部實作觀察",
+          r.verified,
+          "幹部須記錄實際演練中的溝通表現"
+        )}
+
+        ${statusCard(
+          "指定數位教材",
+          r.modulePass,
+          `完成 ${modules.done}/${modules.total} 個指定單元`
+        )}
+
+        ${statusCard(
+          "實體練習",
+          r.practicePass,
+          "至少完成 1 項相關戰術演練，並有幹部確認紀錄"
+        )}
+      </div>
+    `;
+  }
+
+  function choiceButton(
+    section,
+    index,
+    value,
+    selected,
+    label,
+    field = ""
+  ) {
+    return `
+      <button
+        type="button"
+        class="asm-choice"
+        data-a-action="pick"
+        data-section="${section}"
+        data-index="${index}"
+        data-value="${value}"
+        data-field="${field}"
+        aria-pressed="${selected}"
+      >${escapeHTML(label)}</button>
+    `;
+  }
+
+  function renderNewQuiz() {
+    const score = newScore();
+
+    return `
+      <section class="asm-panel">
+        <h2>第一關｜守備位置與職責測驗</h2>
+
+        <p>
+          學習目標：正確辨認壘球場上的守備位置，
+          並說明各位置的基本職責。
+        </p>
+
+        <div class="asm-notice">
+          共 10 題，每題 10 分。
+          <strong>答對至少 8 題（80%）才算通過。</strong>
+          全部作答後，按下「提交測驗」即可看見詳解。
+        </div>
+
+        ${NEW_QUESTIONS.map((question, index) => {
+          const selected = state.newAnswers[index];
+
+          const correct =
+            selected === question.correct;
+
+          const explanation = state.newSubmitted
+            ? `
+              <div class="asm-answer ${correct ? "" : "bad"}">
+                <strong>${correct ? "✓ 答對" : "✕ 答錯"}</strong>
+                <div>
+                  正確答案：
+                  ${escapeHTML(question.options[question.correct])}
+                </div>
+                <div>${escapeHTML(question.why)}</div>
+              </div>
+            `
+            : "";
+
+          return `
+            <article class="asm-question">
+              <div class="asm-num">
+                QUESTION ${String(index + 1).padStart(2, "0")}
+              </div>
+
+              <h3>${escapeHTML(question.q)}</h3>
+
+              <div class="asm-choices">
+                ${question.options.map((option, optionIndex) =>
+                  choiceButton(
+                    "new",
+                    index,
+                    optionIndex,
+                    selected === optionIndex,
+                    `${"ABC"[optionIndex]}. ${option}`
+                  )
+                ).join("")}
+              </div>
+
+              ${explanation}
+            </article>
+          `;
+        }).join("")}
+
+        <div class="asm-btnrow">
+          <button
+            type="button"
+            class="asm-btn primary"
+            data-a-action="submit-new"
+          >
+            提交新隊員測驗
+          </button>
+        </div>
+
+        ${
+          state.newSubmitted
+            ? `
+              <div class="asm-result ${
+                score >= 8 ? "" : "wait"
+              }" aria-live="polite">
+                <h2>
+                  ${score >= 8 ? "✓ 認知測驗通過" : "認知測驗尚未通過"}
+                </h2>
+
+                <p>
+                  本次答對 ${score}/10 題，
+                  正確率 ${score * 10}%。
+                </p>
+
+                <p>
+                  ${
+                    score >= 8
+                      ? "已達到企劃書規定的認知學習目標。"
+                      : "請複習球場認識與守位職責，之後可修改答案並重新交卷。"
+                  }
+                </p>
+              </div>
+            `
+            : ""
+        }
+      </section>
+    `;
+  }
+
+  function renderNewSkills() {
+    return `
+      <section class="asm-panel">
+        <h2>第二關｜基本動作技能檢核</h2>
+
+        <p>
+          學習目標：能在指定練習情境中，
+          完成基本傳接球與守備動作。
+        </p>
+
+        <div class="asm-notice">
+          本項由幹部在實體練習時觀察。
+          共 5 項動作指標，
+          <strong>至少達成 4 項</strong>。
+          請勿僅憑線上觀看影片就勾選通過。
+        </div>
+
+        ${NEW_SKILLS.map((skill, index) => `
+          <label class="asm-checkrow">
+            <input
+              type="checkbox"
+              data-a-check="new-skill"
+              data-index="${index}"
+              ${state.newSkills[index] ? "checked" : ""}
+            >
+
+            <span>
+              <strong>
+                ${index + 1}. ${escapeHTML(skill.title)}
+              </strong>
+
+              <small>${escapeHTML(skill.detail)}</small>
+            </span>
+          </label>
+        `).join("")}
+
+        <p class="asm-small">
+          已達成
+          ${state.newSkills.filter(Boolean).length}
+          /5 項。
+        </p>
+      </section>
+    `;
+  }
+
+  function renderOldScenarios() {
+    const score = oldOnlineScore();
+    const complete = oldCompleteScore();
+
+    return `
+      <section class="asm-panel">
+        <h2>第一關｜攻防情境判斷與團隊溝通</h2>
+
+        <p>
+          學習目標：能依模擬比賽情境，
+          選擇適當戰術，並與隊友有效溝通。
+        </p>
+
+        <div class="asm-notice">
+          每個情境需同時符合三個條件：
+          <strong>
+            戰術選擇正確、溝通口令正確、
+            幹部確認實際溝通表現。
+          </strong>
+          5 個情境至少通過 4 個。
+        </div>
+
+        ${OLD_SCENARIOS.map((scene, index) => {
+          const decision = state.oldDecisions[index];
+          const call = state.oldCalls[index];
+
+          const correct =
+            oldOnlineCorrect(index);
+
+          const explanation = state.oldSubmitted
+            ? `
+              <div class="asm-answer ${correct ? "" : "bad"}">
+                <strong>
+                  ${
+                    correct
+                      ? "✓ 線上戰術與口令皆正確"
+                      : "✕ 尚未同時答對戰術與口令"
+                  }
+                </strong>
+
+                <div>
+                  正確戰術：
+                  ${escapeHTML(
+                    scene.decisions[scene.decisionCorrect]
+                  )}
+                </div>
+
+                <div>
+                  正確口令：
+                  ${escapeHTML(
+                    scene.calls[scene.callCorrect]
+                  )}
+                </div>
+
+                <div>${escapeHTML(scene.why)}</div>
+              </div>
+            `
+            : "";
+
+          return `
+            <article class="asm-question">
+
+              <div class="asm-num">
+                SCENARIO ${String(index + 1).padStart(2, "0")}
+              </div>
+
+              <h3>${escapeHTML(scene.title)}</h3>
+
+              <p>${escapeHTML(scene.description)}</p>
+
+              <hr class="asm-divider">
+
+              <h3>① 你會如何判斷與處理？</h3>
+
+              <div class="asm-choices">
+                ${scene.decisions.map((option, optionIndex) =>
+                  choiceButton(
+                    "old",
+                    index,
+                    optionIndex,
+                    decision === optionIndex,
+                    option,
+                    "decision"
+                  )
+                ).join("")}
+              </div>
+
+              <h3 style="margin-top:22px">
+                ② 此時應如何與隊友溝通？
+              </h3>
+
+              <div class="asm-choices">
+                ${scene.calls.map((option, optionIndex) =>
+                  choiceButton(
+                    "old",
+                    index,
+                    optionIndex,
+                    call === optionIndex,
+                    option,
+                    "call"
+                  )
+                ).join("")}
+              </div>
+
+              ${explanation}
+
+              <hr class="asm-divider">
+
+              <label class="asm-checkrow">
+                <input
+                  type="checkbox"
+                  data-a-check="old-observed"
+                  data-index="${index}"
+                  ${state.oldObserved[index] ? "checked" : ""}
+                >
+
+                <span>
+                  <strong>
+                    幹部現場檢核：
+                    已完成此情境的實際溝通
+                  </strong>
+
+                  <small>
+                    須在模擬演練中確實發出適當口令，
+                    並與隊友完成協作，才可勾選。
+                  </small>
+                </span>
+              </label>
+
+            </article>
+          `;
+        }).join("")}
+
+        <div class="asm-btnrow">
+          <button
+            type="button"
+            class="asm-btn primary"
+            data-a-action="submit-old"
+          >
+            提交舊隊員情境測驗
+          </button>
+        </div>
+
+        ${
+          state.oldSubmitted
+            ? `
+              <div class="asm-result ${
+                complete >= 4 ? "" : "wait"
+              }" aria-live="polite">
+                <h2>情境評量結果</h2>
+
+                <p>
+                  線上戰術與口令皆正確：
+                  ${score}/5 題。
+                </p>
+
+                <p>
+                  同時完成幹部實作觀察：
+                  ${complete}/5 題。
+                </p>
+
+                <p>
+                  ${
+                    complete >= 4
+                      ? "情境數量已達門檻，仍須完成幹部簽核、指定教材與實體練習。"
+                      : "目前尚未達到 4 個完整情境，請檢查錯誤題目與現場溝通紀錄。"
+                  }
+                </p>
+              </div>
+            `
+            : ""
+        }
+      </section>
+    `;
+  }
+
+  function renderModules(role) {
+    const modules = assignedModules(role);
+
+    return `
+      <section class="asm-panel">
+        <h2>
+          ${role === "new" ? "第三關" : "第二關"}
+          ｜指定數位教材
+        </h2>
+
+        <p>
+          必須完成所屬程度的全部指定單元。
+          請進入教材頁學習，再使用原網站的
+          「標記本單元完成」按鈕記錄。
+        </p>
+
+        <div style="margin-top:16px">
+          ${modules.map(([id, name]) => `
+            <div class="asm-module">
+              <a href="#/${id}">
+                ${escapeHTML(name)} →
+              </a>
+
+              <span class="asm-badge ${
+                completed.has(id) ? "pass" : ""
+              }">
+                ${
+                  completed.has(id)
+                    ? "✓ 已完成"
+                    : "尚未完成"
+                }
+              </span>
+            </div>
+          `).join("")}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderPractice(role) {
+    return `
+      <section class="asm-panel">
+        <h2>
+          ${role === "new" ? "第四關" : "第三關"}
+          ｜實體練習與幹部確認
+        </h2>
+
+        <p>
+          企劃書要求將數位學習成果應用於實際訓練。
+          因此除了完成線上教材，也必須參與至少
+          一項對應的實體練習。
+        </p>
+
+        <label class="asm-checkrow">
+          <input
+            type="checkbox"
+            data-a-check="practice"
+            ${state.practice[role] ? "checked" : ""}
+          >
+
+          <span>
+            <strong>已完成至少 1 項對應實體練習</strong>
+
+            <small>
+              ${
+                role === "new"
+                  ? "例如：傳接球練習、滾地球接捕、守備站位練習。"
+                  : "例如：補位演練、雙殺配合、外野中繼、攻防情境模擬。"
+              }
+            </small>
+          </span>
+        </label>
+
+        <hr class="asm-divider">
+
+        <h3>檢核人員紀錄</h3>
+
+        <div class="asm-field">
+          <label for="asm-player-name">隊員姓名</label>
+
+          <input
+            id="asm-player-name"
+            type="text"
+            data-a-field="player"
+            placeholder="請輸入接受檢核的隊員姓名"
+            value="${escapeHTML(state.player[role])}"
+          >
+        </div>
+
+        <div class="asm-field">
+          <label for="asm-assessor-name">
+            幹部／教練姓名
+          </label>
+
+          <input
+            id="asm-assessor-name"
+            type="text"
+            data-a-field="assessor"
+            placeholder="請輸入實際觀察的幹部姓名"
+            value="${escapeHTML(state.assessor[role])}"
+          >
+        </div>
+
+        <div class="asm-btnrow">
+          <button
+            type="button"
+            class="asm-btn primary"
+            data-a-action="verify"
+          >
+            確認並儲存本次實作檢核
+          </button>
+
+          <button
+            type="button"
+            class="asm-btn"
+            data-a-action="export"
+          >
+            下載檢核紀錄 CSV
+          </button>
+        </div>
+
+        ${
+          state.verified[role]
+            ? `
+              <div class="asm-answer">
+                <strong>✓ 已記錄幹部確認</strong>
+
+                <div>
+                  檢核人員：
+                  ${escapeHTML(state.verified[role].name)}
+                </div>
+
+                <div>
+                  確認時間：
+                  ${escapeHTML(state.verified[role].time)}
+                </div>
+              </div>
+            `
+            : `
+              <p class="asm-small">
+                目前尚未儲存幹部確認紀錄。
+              </p>
+            `
+        }
+
+        <div class="asm-notice">
+          本版本的姓名與勾選紀錄只是瀏覽器內的
+          示範性電子紀錄，
+          <strong>尚未具備帳號驗證或電子簽章效力</strong>。
+          正式使用時，應由幹部登入後填寫，
+          並將成績保存到共用資料庫。
+        </div>
+      </section>
+    `;
+  }
+
+  function renderFinal(role) {
+    const r = resultFor(role);
+
+    return `
+      <section class="asm-result ${r.pass ? "" : "wait"}"
+        aria-live="polite">
+
+        <h2>
+          ${
+            r.pass
+              ? "✓ 已達成本級別全部檢核標準"
+              : "尚未完成本級別全部檢核"
+          }
+        </h2>
+
+        <p>
+          ${
+            r.pass
+              ? "本次線上測驗、實體技能或情境評量、指定教材及實體練習均達到平台設定門檻。"
+              : "請查看上方尚未達標的項目，完成補強後再重新檢核。"
+          }
+        </p>
+
+        ${
+          !r.pass
+            ? `
+              <div style="margin-top:14px">
+
+                ${
+                  role === "new" && !r.knowledgePass
+                    ? "<p>• 請複習守位與職責，再完成 10 題測驗。</p>"
+                    : ""
+                }
+
+                ${
+                  role === "new" && !r.skillPass
+                    ? "<p>• 需由幹部確認至少 4 項基本動作。</p>"
+                    : ""
+                }
+
+                ${
+                  role === "old" && !r.scenarioPass
+                    ? "<p>• 需完成至少 4 個戰術、口令與現場溝通皆達標的情境。</p>"
+                    : ""
+                }
+
+                ${
+                  !r.modulePass
+                    ? "<p>• 請完成所屬級別全部指定教材。</p>"
+                    : ""
+                }
+
+                ${
+                  !r.practicePass
+                    ? "<p>• 請完成至少 1 項實體練習，並取得幹部確認。</p>"
+                    : ""
+                }
+              </div>
+            `
+            : ""
+        }
+      </section>
+
+      <div class="asm-panel">
+        <h3>建議的補強學習</h3>
+
+        <div class="asm-btnrow">
+          ${
+            role === "new"
+              ? `
+                <a class="asm-btn" href="#/field">
+                  球場認識
+                </a>
+
+                <a class="asm-btn" href="#/positions">
+                  守位與職責
+                </a>
+
+                <a class="asm-btn" href="#/skills">
+                  基本動作
+                </a>
+              `
+              : `
+                <a class="asm-btn" href="#/coverage">
+                  補位戰術
+                </a>
+
+                <a class="asm-btn" href="#/tactics">
+                  守備動畫
+                </a>
+
+                <a class="asm-btn" href="#/firstperson">
+                  第一視角 3D
+                </a>
+              `
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  /* =========================================================
+     七、整體畫面輸出
+  ========================================================= */
+
+  function renderAssessment() {
+    const root = document.getElementById(
+      "assessment-v3"
+    );
+
+    if (!root) return;
+
+    const role = state.role;
+
+    root.innerHTML = `
+      <section class="asm-panel">
+        <h2>選擇你的學習身分</h2>
+
+        <p>
+          系統會依據新隊員或舊隊員，
+          顯示不同的學習目標、測驗及通過標準。
+        </p>
+
+        <div class="asm-tabs">
+          <button
+            type="button"
+            class="asm-tab ${role === "new" ? "active" : ""}"
+            data-a-action="role"
+            data-value="new"
+            aria-pressed="${role === "new"}"
+          >
+            <strong>新隊員</strong>
+            <small>基礎認知＋動作技能檢核</small>
+          </button>
+
+          <button
+            type="button"
+            class="asm-tab ${role === "old" ? "active" : ""}"
+            data-a-action="role"
+            data-value="old"
+            aria-pressed="${role === "old"}"
+          >
+            <strong>舊隊員</strong>
+            <small>進階戰術＋團隊溝通檢核</small>
+          </button>
+        </div>
+
+        <h3>目前檢核進度</h3>
+
+        ${renderSummary(role)}
+      </section>
+
+      ${
+        role === "new"
+          ? renderNewQuiz() + renderNewSkills()
+          : renderOldScenarios()
       }
-    });
 
-    // 壘線
-    const sequence=[
-      [0,0],[24,24],[0,48],[-24,24],[0,0]
+      ${renderModules(role)}
+
+      ${renderPractice(role)}
+
+      ${renderFinal(role)}
+
+      <div class="asm-btnrow">
+        <button
+          type="button"
+          class="asm-btn"
+          data-a-action="reset"
+        >
+          重新開始本級別檢核
+        </button>
+      </div>
+
+      <p class="asm-small">
+        檢核標準依照壘球數位學習企劃書設定。
+        本示範版的結果儲存在目前瀏覽器，
+        不會自動同步至其他隊員或幹部的裝置。
+      </p>
+    `;
+  }
+
+  /* =========================================================
+     八、操作功能
+  ========================================================= */
+
+  document.addEventListener("click", function (event) {
+    const button = event.target.closest(
+      "[data-a-action]"
+    );
+
+    if (
+      !button ||
+      !document.getElementById("assessment-v3")
+    ) {
+      return;
+    }
+
+    const action = button.dataset.aAction;
+    const role = state.role;
+
+    // 切換新／舊隊員
+    if (action === "role") {
+      const nextRole = button.dataset.value;
+
+      if (!["new", "old"].includes(nextRole)) {
+        return;
+      }
+
+      state.role = nextRole;
+      saveState();
+      renderAssessment();
+      return;
+    }
+
+    // 作答
+    if (action === "pick") {
+      const section = button.dataset.section;
+      const index = Number(button.dataset.index);
+      const value = Number(button.dataset.value);
+      const field = button.dataset.field;
+
+      if (section === "new") {
+        state.newAnswers[index] = value;
+        state.newSubmitted = false;
+      }
+
+      if (section === "old") {
+        if (field === "decision") {
+          state.oldDecisions[index] = value;
+        }
+
+        if (field === "call") {
+          state.oldCalls[index] = value;
+        }
+
+        state.oldSubmitted = false;
+      }
+
+      saveState();
+      renderAssessment();
+      return;
+    }
+
+    // 新隊員交卷
+    if (action === "submit-new") {
+      if (state.newAnswers.some(x => x === null)) {
+        alert("請先完成全部 10 題，再提交測驗。");
+        return;
+      }
+
+      state.newSubmitted = true;
+      saveState();
+      renderAssessment();
+      return;
+    }
+
+    // 舊隊員交卷
+    if (action === "submit-old") {
+      const incomplete =
+        state.oldDecisions.some(x => x === null) ||
+        state.oldCalls.some(x => x === null);
+
+      if (incomplete) {
+        alert(
+          "請先完成 5 個情境的戰術判斷與溝通口令。"
+        );
+        return;
+      }
+
+      state.oldSubmitted = true;
+      saveState();
+      renderAssessment();
+      return;
+    }
+
+    // 幹部確認
+    if (action === "verify") {
+      const player = state.player[role].trim();
+      const assessor = state.assessor[role].trim();
+
+      if (!player || !assessor) {
+        alert(
+          "請先填寫隊員姓名及實際觀察的幹部姓名。"
+        );
+        return;
+      }
+
+      state.verified[role] = {
+        player,
+        name: assessor,
+        time: new Date().toLocaleString("zh-TW")
+      };
+
+      saveState();
+      renderAssessment();
+      alert("已儲存本次幹部檢核紀錄。");
+      return;
+    }
+
+    // 匯出 CSV
+    if (action === "export") {
+      exportCSV(role);
+      return;
+    }
+
+    // 重設本級別
+    if (action === "reset") {
+      if (
+        !confirm(
+          "確定要清除本級別的測驗及實作檢核紀錄嗎？指定教材的完成紀錄不會被刪除。"
+        )
+      ) {
+        return;
+      }
+
+      if (role === "new") {
+        state.newAnswers = Array(10).fill(null);
+        state.newSubmitted = false;
+        state.newSkills = Array(5).fill(false);
+      } else {
+        state.oldDecisions = Array(5).fill(null);
+        state.oldCalls = Array(5).fill(null);
+        state.oldSubmitted = false;
+        state.oldObserved = Array(5).fill(false);
+      }
+
+      state.practice[role] = false;
+      state.verified[role] = null;
+      state.player[role] = "";
+      state.assessor[role] = "";
+
+      saveState();
+      renderAssessment();
+    }
+  });
+
+  // 勾選實作觀察
+  document.addEventListener("change", function (event) {
+    const input = event.target.closest(
+      "[data-a-check]"
+    );
+
+    if (
+      !input ||
+      !document.getElementById("assessment-v3")
+    ) {
+      return;
+    }
+
+    const type = input.dataset.aCheck;
+    const index = Number(input.dataset.index);
+    const role = state.role;
+
+    if (type === "new-skill") {
+      state.newSkills[index] = input.checked;
+    }
+
+    if (type === "old-observed") {
+      state.oldObserved[index] = input.checked;
+    }
+
+    if (type === "practice") {
+      state.practice[role] = input.checked;
+    }
+
+    // 現場評量內容若改變，原確認紀錄作廢，
+    // 必須請幹部重新確認。
+    state.verified[role] = null;
+
+    saveState();
+    renderAssessment();
+  });
+
+  // 輸入姓名
+  document.addEventListener("input", function (event) {
+    const input = event.target.closest(
+      "[data-a-field]"
+    );
+
+    if (
+      !input ||
+      !document.getElementById("assessment-v3")
+    ) {
+      return;
+    }
+
+    const role = state.role;
+    const field = input.dataset.aField;
+
+    if (field === "player") {
+      state.player[role] = input.value;
+    }
+
+    if (field === "assessor") {
+      state.assessor[role] = input.value;
+    }
+
+    // 變更姓名後需重新確認
+    state.verified[role] = null;
+
+    saveState();
+  });
+
+  /* =========================================================
+     九、匯出 CSV
+  ========================================================= */
+
+  function exportCSV(role) {
+    const r = resultFor(role);
+    const modules = moduleStatus(role);
+
+    const rows = [
+      ["欄位", "結果"],
+      ["隊員身分", role === "new" ? "新隊員" : "舊隊員"],
+      ["隊員姓名", state.player[role]],
+      ["檢核幹部", state.assessor[role]],
+      ["指定教材完成", `${modules.done}/${modules.total}`],
+      [
+        "實體練習",
+        state.practice[role] ? "已完成" : "未完成"
+      ],
+      [
+        "幹部確認時間",
+        state.verified[role]?.time || "尚未確認"
+      ]
     ];
 
-    for(let i=0;i<4;i++) {
-      line3(
-        [sequence[i][0],.08,sequence[i][1]],
-        [sequence[i+1][0],.08,sequence[i+1][1]],
-        "#fff7e1",2
+    if (role === "new") {
+      rows.push(
+        ["認知測驗成績", `${r.knowledgeScore}/10`],
+        ["認知測驗通過", r.knowledgePass ? "是" : "否"],
+        ["動作技能成績", `${r.skillScore}/5`],
+        ["動作技能通過", r.skillPass ? "是" : "否"]
+      );
+    } else {
+      rows.push(
+        ["線上戰術與口令", `${r.onlineScore}/5`],
+        ["完整情境通過", `${r.scenarioScore}/5`],
+        ["情境評量通過", r.scenarioPass ? "是" : "否"]
       );
     }
 
-    // 球員依距離排序
-    const sorted=[...players].sort((a,b)=>{
-      const da=Math.hypot(a.x-camera.x,a.z-camera.z);
-      const db=Math.hypot(b.x-camera.x,b.z-camera.z);
-      return db-da;
-    });
+    rows.push(
+      ["最終結果", r.pass ? "全部達標" : "尚未全部達標"]
+    );
 
-    sorted.forEach(drawPlayer);
+    // 處理 CSV 特殊字元及試算表公式注入風險
+    const csv = rows.map(row =>
+      row.map(value => {
+        let text = String(value ?? "");
 
-    // 補位目標
-    const target=missions[mode].target;
+        if (/^[\s]*[=+\-@]/.test(text)) {
+          text = "'" + text;
+        }
 
-    if(target) {
-      const p=perspective(target[0],1.4,target[1]);
+        return '"' + text.replace(/"/g, '""') + '"';
+      }).join(",")
+    ).join("\r\n");
 
-      if(p){
-        ctx.beginPath();
-        ctx.arc(p.x,p.y,Math.min(26,450/p.depth),0,Math.PI*2);
-        ctx.fillStyle="#ffe98b";
-        ctx.fill();
+    const blob = new Blob(
+      ["\uFEFF", csv],
+      { type: "text/csv;charset=utf-8;" }
+    );
 
-        ctx.fillStyle="#345044";
-        ctx.font="bold 15px system-ui";
-        ctx.textAlign="center";
-        ctx.fillText("目標",p.x,p.y-20);
-      }
-    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-    // 準星
-    ctx.strokeStyle="#ffffff";
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.moveTo(W/2-10,H/2);
-    ctx.lineTo(W/2+10,H/2);
-    ctx.moveTo(W/2,H/2-10);
-    ctx.lineTo(W/2,H/2+10);
-    ctx.stroke();
+    link.href = url;
+    link.download =
+      `壘球檢核_${role === "new" ? "新隊員" : "舊隊員"}_${new Date().toISOString().slice(0, 10)}.csv`;
 
-    // 提示資訊
-    ctx.fillStyle="#0c3834d9";
-    ctx.fillRect(15,15,245,43);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
 
-    ctx.fillStyle="#e6ffeb";
-    ctx.font="bold 16px system-ui";
-    ctx.textAlign="left";
-    ctx.fillText("FIRST PERSON VIEW",26,42);
+    setTimeout(
+      () => URL.revokeObjectURL(url),
+      1000
+    );
   }
 
-  // WASD 鍵盤操作
-  const onKeyDown=e=>{
-    if(currentPage!=="fps")return;
-    if(["INPUT","SELECT","TEXTAREA"].includes(
-      document.activeElement.tagName
-    ))return;
+  /* =========================================================
+     十、修正守備動畫中文字亂碼
 
-    if(["w","a","s","d","ArrowUp","ArrowDown",
-        "ArrowLeft","ArrowRight"].includes(e.key)) {
-      keys[e.key]=true;
-      e.preventDefault();
-    }
-  };
+     原始程式使用：
+       f.srcdoc = atob(TACTICS_EMBED);
 
-  const onKeyUp=e=>{
-    delete keys[e.key];
-  };
+     atob() 產生的字串不是正確解碼的 UTF-8，
+     因此中文會變成亂碼。
 
-  window.addEventListener("keydown",onKeyDown);
-  window.addEventListener("keyup",onKeyUp);
+     改用 TextDecoder 解碼 UTF-8。
+  ========================================================= */
 
-  canvas.addEventListener("pointerdown",e=>{
-    dragging=true;
-    lastX=e.clientX;
-    lastY=e.clientY;
-    canvas.setPointerCapture(e.pointerId);
-  });
+  window.embedTactics = function embedTacticsUTF8() {
+    const frame = document.getElementById(
+      "tactic-frame"
+    );
 
-  canvas.addEventListener("pointermove",e=>{
-    if(!dragging)return;
+    if (!frame) return;
 
-    camera.yaw+=(e.clientX-lastX)*.005;
-    camera.pitch-=(e.clientY-lastY)*.003;
+    try {
+      const binary = atob(TACTICS_EMBED);
 
-    camera.pitch=Math.max(-.45,Math.min(.35,camera.pitch));
-    lastX=e.clientX;
-    lastY=e.clientY;
-  });
-
-  canvas.addEventListener("pointerup",()=>{
-    dragging=false;
-  });
-
-  canvas.addEventListener("pointercancel",()=>{
-    dragging=false;
-  });
-
-  document.querySelectorAll("[data-move]").forEach(btn=>{
-    const key=btn.dataset.move;
-
-    btn.onpointerdown=e=>{
-      keys[key]=true;
-      btn.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    };
-
-    btn.onpointerup=()=>{
-      delete keys[key];
-    };
-
-    btn.onpointercancel=()=>{
-      delete keys[key];
-    };
-
-    btn.onlostpointercapture=()=>{
-      delete keys[key];
-    };
-  });
-
-  $("fpMode").onchange=e=>{
-    mode=e.target.value;
-    reset();
-  };
-
-  $("fpReset").onclick=reset;
-
-  reset();
-
-  function loop(now) {
-    if(!running)return;
-
-    const dt=Math.min(.05,Math.max(0,(now-lastTime)/1000));
-    lastTime=now;
-
-    const forward=(keys.w||keys.ArrowUp?1:0)-
-                  (keys.s||keys.ArrowDown?1:0);
-
-    const strafe=(keys.d||keys.ArrowRight?1:0)-
-                 (keys.a||keys.ArrowLeft?1:0);
-
-    const length=Math.max(1,Math.hypot(forward,strafe));
-    const step=14*dt/length;
-
-    camera.x+=(
-      Math.sin(camera.yaw)*forward+
-      Math.cos(camera.yaw)*strafe
-    )*step;
-
-    camera.z+=(
-      Math.cos(camera.yaw)*forward-
-      Math.sin(camera.yaw)*strafe
-    )*step;
-
-    camera.x=Math.max(-100,Math.min(100,camera.x));
-    camera.z=Math.max(-20,Math.min(150,camera.z));
-
-    $("fpPosition").textContent=
-      `目前位置：X ${camera.x.toFixed(1)}，
-       Z ${camera.z.toFixed(1)}`;
-
-    const target=missions[mode].target;
-
-    if(target) {
-      const distance=Math.hypot(
-        camera.x-target[0],
-        camera.z-target[1]
+      const bytes = Uint8Array.from(
+        binary,
+        character => character.charCodeAt(0)
       );
 
-      if(distance<5) {
-        $("fpStatus").textContent=
-          "✓ 已到達補位目標！";
-      }
-    }
+      frame.srcdoc = new TextDecoder(
+        "utf-8"
+      ).decode(bytes);
 
-    draw();
-    requestAnimationFrame(loop);
-  }
-
-  requestAnimationFrame(loop);
-
-  animationStop=()=>{
-    running=false;
-    keys={};
-    window.removeEventListener("keydown",onKeyDown);
-    window.removeEventListener("keyup",onKeyUp);
-  };
-}
-
-/* =========================================
-   6. 網站路由與互動功能
-========================================= */
-
-function renderPage() {
-  if(animationStop) {
-    animationStop();
-    animationStop=null;
-  }
-
-  currentPage=location.hash.slice(1)||"home";
-
-  const pages={
-    home:homePage,
-    field:fieldPage,
-    rules:rulesPage,
-    skills:skillsPage,
-    positions:positionsPage,
-    coverage:coveragePage,
-    scenes:scenesPage,
-    fps:fpsPage,
-    paths:pathsPage,
-    quiz:quizPage,
-    about:aboutPage
-  };
-
-  if(!pages[currentPage])currentPage="home";
-
-  $("app").innerHTML=pages[currentPage]();
-
-  const lesson=lessons.find(l=>l.id===currentPage);
-
-  $("breadcrumb").textContent=
-    currentPage==="home" ?
-      "首頁" :
-      `首頁 › ${lesson?.group||"平台資訊"} › ${
-        lesson?.title||"企劃介紹"
-      }`;
-
-  footerNavigation();
-  bindQuestions();
-
-  document.querySelectorAll(".navlink,.topnav a")
-    .forEach(a=>{
-      a.classList.toggle(
-        "active",
-        a.getAttribute("href")==="#"+currentPage
+    } catch (error) {
+      console.error(
+        "守備情境動畫載入失敗：",
+        error
       );
-    });
+    }
+  };
 
-  $("sidebar").classList.remove("open");
-  $("menuButton").setAttribute("aria-expanded","false");
+  /* =========================================================
+     十一、與原本網站導覽整合
+  ========================================================= */
 
-  if(currentPage==="skills"){
-    selectSkill("傳球");
-
-    document.querySelectorAll("[data-skill]").forEach(btn=>{
-      btn.onclick=()=>selectSkill(btn.dataset.skill);
-    });
+  function afterRoute() {
+    if (
+      location.hash.startsWith("#/assessment")
+    ) {
+      renderAssessment();
+    }
   }
 
-  if(currentPage==="positions"){
-    selectPosition("投手 P");
-
-    document.querySelectorAll("[data-position]").forEach(btn=>{
-      btn.onclick=()=>selectPosition(btn.dataset.position);
-    });
-  }
-
-  if(currentPage==="scenes"){
-    initScenes();
-  }
-
-  if(currentPage==="fps"){
-    initFPS();
-  }
-
-  window.scrollTo({top:0,behavior:"instant"});
-}
-
-$("menuButton").onclick=()=>{
-  const sidebar=$("sidebar");
-  const open=sidebar.classList.toggle("open");
-  $("menuButton").setAttribute(
-    "aria-expanded",String(open)
+  // 原網站的 route() 會先處理切換頁面，
+  // 接著載入新的檢核內容。
+  window.addEventListener(
+    "hashchange",
+    afterRoute
   );
-};
 
-window.addEventListener("hashchange",renderPage);
+  // 若使用者一開啟網站就在評量頁，
+  // 也要載入新版本。
+  if (
+    location.hash.startsWith("#/assessment")
+  ) {
+    route();
+    renderAssessment();
+  }
 
-buildNavigation();
-renderPage();
+  // 若目前已停留在動畫頁，
+  // 重新套用正確的 UTF-8 解碼。
+  if (
+    location.hash.startsWith("#/tactics")
+  ) {
+    window.embedTactics();
+  }
 
+})();
 </script>
-</body>
-</html>
