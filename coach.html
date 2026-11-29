@@ -112,17 +112,18 @@ const SKILLS=[
   ["基本傳球","能朝目標跨步並控制傳球方向。"],
   ["恢復守備","動作結束後保持平衡，回到準備位置。"]
 ];
+const QUESTION_BANK_VERSION="cpbl-mlb-film-2026-v1";
 const SCENES=[
-  "一壘有人，游擊方向滾地球",
-  "一壘手離壘處理滾地球",
-  "中外野安打，跑者可能推進",
-  "三壘有人，外野飛球可能接殺",
-  "三壘側短打，三壘手向前接球"
+  "【守備決策】中職二游雙殺：慢速滾地球與跑者速度",
+  "【守備決策】中職觸擊飛球：接殺後的回壘申訴",
+  "【守備決策】MLB 外野中繼：長打後守住本壘",
+  "【進攻決策】中職延長賽：犧牲飛球與觸壘時機",
+  "【進攻決策】MLB 強迫取分：三壘跑者與打者的默契"
 ];
-const ANSWERS=[[0,1],[1,0],[2,1],[0,2],[1,0]];
+const ANSWERS=[[0,0],[1,1],[2,1],[1,2],[1,0]];
 const EXERCISES={
   new:["基本傳接球","滾地球接捕","守備站位"],
-  old:["雙殺配合","一壘補位","外野中繼回傳","攻防情境演練"]
+  old:["二游雙殺與封殺判斷","短打飛球回壘判斷","外野中繼回傳本壘","犧牲飛球跑壘","強迫取分攻擊配合"]
 };
 const $=id=>document.getElementById(id);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -131,9 +132,10 @@ let me=null,selectedId=null,profiles=[],progress=[],quizzes=[],checks=[],busy=fa
 function flash(msg,bad){
   $("message").innerHTML='<div class="panel '+(bad?"error":"success")+'" style="padding:12px 17px">'+safe(msg)+'</div>';
 }
-function latestQuiz(id,kind){return quizzes.find(q=>q.player_id===id&&q.quiz_kind===kind)||null;}
+function latestQuiz(id,kind){return quizzes.find(q=>q.player_id===id&&q.quiz_kind===kind&&q.answers?.bankVersion===QUESTION_BANK_VERSION)||null;}
 function lastCheck(id,kind,item){
-  return checks.find(c=>c.player_id===id&&c.check_kind===kind&&Number(c.item_no)===item)||null;
+  return checks.find(c=>c.player_id===id&&c.check_kind===kind&&Number(c.item_no)===item&&
+    (kind!=="scenario_communication"||String(c.notes||"").includes(QUESTION_BANK_VERSION)))||null;
 }
 function calc(id){
   const p=profiles.find(x=>x.id===id);
@@ -267,7 +269,7 @@ async function writeCheck(kind,item,passed,notes){
   try{
     const {error}=await supa.from("skill_checks").insert({
       player_id:selectedId,check_kind:kind,item_no:item,passed:passed,
-      coach_id:me.id,notes:notes||null
+      coach_id:me.id,notes:kind==="scenario_communication"?QUESTION_BANK_VERSION+"｜"+(notes||"現場觀察"):notes||null
     });
     if(error)throw error;
     await loadAll();
