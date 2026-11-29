@@ -150,6 +150,15 @@ h1,h2,h3,p{margin-top:0}
 .auth-dialog .actions .btn{flex:1}
 @media(max-width:560px){.auth-dialog{padding:25px 20px}.auth-dialog h2{font-size:23px}}
 
+.film-card{border:1px solid #c4ddd0;background:linear-gradient(145deg,#e7f5ec,#f6faf7);padding:12px;border-radius:13px;margin:11px 0 17px}
+.film-top{display:flex;gap:7px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px;color:#1e5238;font-size:13px}
+.film-tag{border-radius:99px;background:#d4ecdc;color:#205c3d;font-size:11px;font-weight:800;padding:3px 9px}
+.film-details summary{cursor:pointer;list-style:none;border-radius:10px;background:#123c32;color:white;padding:11px 13px;font-size:13px;font-weight:800}
+.film-details summary::-webkit-details-marker{display:none}
+.film-details summary:focus-visible{outline:3px solid #6cae93;outline-offset:2px}
+.film-frame{aspect-ratio:16/9;max-width:680px;background:#071713;border-radius:0 0 10px 10px;overflow:hidden}
+.film-frame iframe{display:block;border:0;width:100%;height:100%}
+.film-hint{font-size:12px;color:#527466;margin:9px 0 0}.film-hint a{color:#176243;font-weight:800;text-decoration:underline}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -718,17 +727,168 @@ function firstpersonPage(){
 }
 
 /* ============== 評量題庫 ============== */
+const QUESTION_BANK_VERSION="cpbl-mlb-film-2026-v1";
 const BASIC_Q=[
-  ["負責接投手投球及本壘附近守備的是誰？",["捕手","二壘手","左外野手"],0,"捕手負責接捕投球，也要處理本壘附近的守備。"],
-  ["二、三壘之間的內野區域通常由誰主要負責？",["右外野手","游擊手","捕手"],1,"游擊手通常處理二、三壘之間的來球。"],
-  ["一壘附近封殺與接傳球，常由誰負責？",["一壘手","三壘手","左外野手"],0,"一壘手接傳球完成封殺是常見工作。"],
-  ["主要守備中外野並支援兩側外野的是誰？",["捕手","投手","中外野手"],2,"中外野手需要判斷大範圍來球並協助溝通。"],
-  ["從投手板附近開始投球的是誰？",["投手","游擊手","右外野手"],0,"投手也需要處理投手周邊的來球。"],
-  ["二壘附近封殺及雙殺轉傳常由誰參與？",["左外野手","二壘手","捕手"],1,"二壘手需參與封殺、轉傳與補位。"],
-  ["三壘側快速滾地球與部分短打通常由誰處理？",["三壘手","中外野手","一壘手"],0,"三壘手要能快速反應三壘側來球。"],
-  ["左外野方向的飛球通常由誰優先判斷接捕？",["投手","左外野手","一壘手"],1,"左外野手主要負責左外野區域。"],
-  ["球回傳本壘、跑者可能得分時，誰通常負責本壘接球守備？",["捕手","二壘手","游擊手"],0,"捕手通常負責本壘附近守備與接球。"],
-  ["一壘手離壘處理來球時，誰可能依戰術補一壘？",["投手","打者","觀眾"],0,"投手可依球路及團隊分工補一壘。"]
+  [
+    "【MLB 雙殺】一壘有人、無人出局，游擊手接到滾地球。若要啟動 6-4-3 雙殺，第一個封殺目標通常是哪一壘？",
+    [
+      "先傳二壘取得受迫跑者的封殺，若傳接順利再轉傳一壘",
+      "先傳一壘取得打者出局，再希望一壘手回傳二壘完成雙殺",
+      "先由游擊手追逐往二壘跑的跑者觸殺，再尋找一壘傳球機會"
+    ],
+    0,
+    "一壘有人時，打者成為擊跑員，原一壘跑者受迫進二壘。6-4-3 是游擊手傳二壘手、再轉一壘手，雙殺是否成立取決於傳球時間。",
+    {
+      "id": "ub-mbgzPU74",
+      "source": "MLB 官方",
+      "title": "響尾蛇 6-4-3 雙殺",
+      "angle": "防守｜封殺與轉傳"
+    }
+  ],
+  [
+    "【中職二游配合】游擊手反手拋給靠近二壘的隊友；你是二壘手，下一步如何處理最穩當？",
+    [
+      "接球後不踩二壘，直接轉傳一壘以節省時間",
+      "先持球確實踩到二壘完成封殺，再調整腳步轉傳一壘",
+      "先跨出壘包伸手觸殺跑者，避免用腳踩壘"
+    ],
+    1,
+    "有封殺條件時，持球踩壘可使前位跑者出局；完成接傳與避開跑壘碰撞後，再依時間和身體平衡評估轉傳。",
+    {
+      "id": "RJBuWRAUP10",
+      "source": "CPBL 官方",
+      "title": "江坤宇反手拋球製造雙殺",
+      "angle": "防守｜二游搭配"
+    }
+  ],
+  [
+    "【投手守備】影片中的投手參與雙殺。若比賽中球直接朝投手方向彈跳，投手應先做哪一項判斷？",
+    [
+      "只要一壘有人，投手接球後固定先傳二壘爭取雙殺",
+      "先確認接球穩定、壘上是否有封殺機會，以及哪個壘包來得及完成出局",
+      "投手接球後固定先傳一壘，因為一壘出局機會通常較高"
+    ],
+    1,
+    "投手也是內野防守的一環；接到球後須根據壘上跑者、出局數與時間判斷最有把握的出局位置。",
+    {
+      "id": "WCpAOxfh5VM",
+      "source": "CPBL 官方",
+      "title": "威能帝投手美技雙殺",
+      "angle": "防守｜投手參與守備"
+    }
+  ],
+  [
+    "【短打風險】打者觸擊成小飛球且直接被守備員接殺；原本一壘上的跑者已提早離壘。此時跑者最應注意什麼？",
+    [
+      "回原一壘完成再觸壘，避免守方持球回傳一壘使其出局",
+      "先衝向二壘，只要跑者到二壘比傳球快就安全",
+      "若打者是採短打，跑者可在球被接殺後繼續往二壘，不必再觸壘"
+    ],
+    0,
+    "觸擊球若在落地前被合法接住就是接殺。跑者須遵守飛球接殺後的再觸壘要求，否則守隊可提出申訴。",
+    {
+      "id": "ZRaQwk3sDCw",
+      "source": "CPBL 官方",
+      "title": "觸擊飛球遭接殺形成雙殺",
+      "angle": "攻守｜短打風險"
+    }
+  ],
+  [
+    "【盜壘阻殺】跑者由一壘嘗試盜二壘，捕手傳球到二壘。若沒有其他受迫進壘條件，二壘防守員要如何完成出局？",
+    [
+      "接到球後腳踩二壘即可完成封殺",
+      "接球後先守住壘包，只有跑者滑過壘包後才能觸殺",
+      "接到球後持球觸及跑者，因盜壘通常須觸殺而非封殺"
+    ],
+    2,
+    "盜二壘的跑者並非因打者擊球而受迫進壘；內野手應接好捕手傳球、控制重心並在跑者到壘前完成觸殺。",
+    {
+      "id": "WbVIJeJqqDE",
+      "source": "CPBL 官方",
+      "title": "高宇杰盜壘阻殺",
+      "angle": "攻守｜盜壘與觸殺"
+    }
+  ],
+  [
+    "【外野中繼】中外野深遠安打，二壘跑者正繞過三壘往本壘衝。為什麼隊友需要設置中繼傳球路線？",
+    [
+      "有助於縮短單次傳球距離、確認回傳方向與及早阻止跑者得分",
+      "外野手應盡量直接長傳本壘，才不會增加中繼接傳球的失誤機會",
+      "先回二壘控制擊跑員的進壘，再視跑者是否已得分決定傳球"
+    ],
+    0,
+    "中繼手在外野和目標壘包間建立傳球點；同時由隊友觀察跑者、喊出傳球方向，減少無效長傳。",
+    {
+      "id": "yEa1ZUNigrM",
+      "source": "MLB 官方",
+      "title": "洋基精準中繼回傳本壘",
+      "angle": "防守｜外野中繼"
+    }
+  ],
+  [
+    "【回傳本壘】外野手接到深遠來球，看到三壘跑者起跑。決定『直接長傳本壘』或『交給中繼』時，最重要的資訊是？",
+    [
+      "球打得夠深就應經過中繼，不必再判斷本壘跑者離壘距離",
+      "跑者到本壘的距離、守備員臂力與準確度、中繼站位，以及其他跑者位置",
+      "只需看外野手能否一段式傳到本壘，不必考慮其他跑者與隊友位置"
+    ],
+    1,
+    "長傳與中繼並沒有永遠固定的答案；需根據跑者位置、出局數、傳球時間與隊友補位判斷。",
+    {
+      "id": "HXPEeQtci7c",
+      "source": "CPBL 官方",
+      "title": "郭天信長傳刺殺本壘跑者",
+      "angle": "防守｜回傳本壘"
+    }
+  ],
+  [
+    "【犧牲飛球】一出局、三壘有人，打者擊出外野高飛球後被接殺。三壘跑者想合法得分，應如何行動？",
+    [
+      "球在飛到最高點時就離開三壘，爭取更長的加速距離",
+      "外野手接殺後，跑者確認已再觸三壘，並評估回傳時間再往本壘跑",
+      "外野手將球傳回內野後，跑者再觸三壘並決定是否起跑"
+    ],
+    1,
+    "飛球被接殺後，跑者必須在接球瞬間或之後符合再觸壘要求，才能合法嘗試推進；是否起跑仍要判斷外野傳球能力。",
+    {
+      "id": "lJKna6I_IH4",
+      "source": "CPBL 官方",
+      "title": "曾頌恩犧牲飛球扳平",
+      "angle": "進攻｜再觸壘"
+    }
+  ],
+  [
+    "【得分判讀】影片中打者擊出外野飛球被接殺，三壘跑者合法再觸壘後回本壘得分。以下何者正確？",
+    [
+      "打者雖出局，球隊仍可能靠犧牲飛球得分",
+      "只要打者接殺出局，跑者就要先等下一球才能繼續推進",
+      "若外野手是在界內接殺飛球，三壘跑者的得分就不算"
+    ],
+    0,
+    "在適用的記錄條件下，三壘跑者接殺後合法推進得分，打者可記犧牲飛球；打者出局與球隊得分可以同時發生。",
+    {
+      "id": "uGAKlG5TYQU",
+      "source": "MLB 官方",
+      "title": "藍鳥犧牲飛球得分",
+      "angle": "進攻｜犧牲飛球"
+    }
+  ],
+  [
+    "【強迫取分】只有三壘有人、無人出局，打者執行短打，三壘跑者衝本壘。若守隊於本壘前接住球，要怎麼使該跑者出局？",
+    [
+      "守備員先踩本壘，再嘗試用回傳球使三壘跑者出局",
+      "因三壘跑者並非受迫進本壘，須由持球守備員觸殺跑者",
+      "守備員回傳三壘踩壘，即可使已經朝本壘跑的跑者出局"
+    ],
+    1,
+    "只有三壘有人時，跑者不會因打者成為擊跑員而受迫進本壘；守隊要在跑者得分前以持球觸殺處理。",
+    {
+      "id": "icof09lslAk",
+      "source": "MLB 官方",
+      "title": "Iglesias 強迫取分觸擊",
+      "angle": "進攻｜觸擊與跑者配合"
+    }
+  ]
 ];
 const SKILL_ITEMS=[
   ["準備姿勢","保持適當重心、膝蓋微彎，能隨時啟動。"],
@@ -739,34 +899,114 @@ const SKILL_ITEMS=[
 ];
 const ADV_Q=[
   {
-    title:"一壘有人，游擊方向滾地球",
-    d:["依球路優先嘗試二壘封殺，再評估雙殺","所有人都往球跑","直接傳本壘，不需觀察跑者"],a:0,
-    c:["不用喊","二壘！二壘！","不要接球！"],b:1,
-    why:"前位跑者受迫進限制，二壘可能有封殺機會，能否雙殺仍須看傳球時間。"
+    "title": "【守備決策】中職二游雙殺：慢速滾地球與跑者速度",
+    "d": [
+      "先判斷二壘封殺是否來得及：可行就先拿二壘再評估轉一壘；來不及則優先穩定拿一壘的出局數",
+      "只要滾地球往游擊方向，優先傳二壘嘗試雙殺，即使跑者已靠近二壘也不改目標",
+      "先將球傳一壘確保打者出局，不考慮是否能先以二壘封殺取得雙殺機會"
+    ],
+    "a": 0,
+    "c": [
+      "『二壘！轉一！』；若來不及就改明確喊『一壘！』",
+      "只喊『轉一壘！』，由接球員自行決定要不要先踩二壘",
+      "先喊『二壘！』，之後不依跑者速度調整接傳目標"
+    ],
+    "b": 0,
+    "why": "雙殺是機會，不是硬性指令。隊友須同步告知二壘封殺是否有時間，並明確變更傳球目標。影片提供二游配合觀察範例。",
+    "video": {
+      "id": "RJBuWRAUP10",
+      "source": "CPBL 官方",
+      "title": "江坤宇反手拋球製造雙殺",
+      "angle": "防守｜二游搭配"
+    }
   },
   {
-    title:"一壘手離壘處理滾地球",
-    d:["其他隊友不需要移動","投手依球路向一壘補位","所有人退回休息區"],a:1,
-    c:["我補一壘！傳這裡！","隨便傳！","大家不要動！"],b:0,
-    why:"補位讓接球員有明確傳球目標，投手需視球路協助一壘。"
+    "title": "【守備決策】中職觸擊飛球：接殺後的回壘申訴",
+    "d": [
+      "看到打者觸擊就先往二壘傳，防止前位跑者推進，等傳完才確認飛球是否接殺",
+      "先穩穩接住觸擊飛球，再觀察一壘跑者是否提前離壘；如未合法再觸壘，立即回傳一壘爭取第二個出局數",
+      "接殺觸擊飛球後，照普通短打守備流程轉傳一壘封殺擊跑員"
+    ],
+    "a": 1,
+    "c": [
+      "『我接！傳二！』，繼續原本短打防守流程",
+      "『我接！接殺！一壘跑者離壘，回一！』",
+      "『球接住了！二壘補位！』，由其他隊友再自行判斷一壘跑者"
+    ],
+    "b": 1,
+    "why": "觸擊成飛球會改變原本推進戰術：接殺後跑者須再觸壘。現場要清楚告知『我接』與回傳壘包。",
+    "video": {
+      "id": "ZRaQwk3sDCw",
+      "source": "CPBL 官方",
+      "title": "觸擊飛球遭接殺形成雙殺",
+      "angle": "攻守｜短打風險"
+    }
   },
   {
-    title:"中外野安打，跑者可能推進",
-    d:["隨意長傳","所有人追到外野","觀察跑者，以中繼配合回傳"],a:2,
-    c:["不用說話","中繼！看跑者！","球不要傳！"],b:1,
-    why:"中繼站位與口令可讓回傳更有效率。"
+    "title": "【守備決策】MLB 外野中繼：長打後守住本壘",
+    "d": [
+      "外野手接到球便以一段式直接回傳本壘為優先，中繼員只在球偏離時補救",
+      "先傳二壘控制擊跑員延伸，再依三壘跑者是否繼續推進決定回傳本壘",
+      "依跑者路徑建立外野→中繼→本壘的快速傳球線；有人確認跑者位置並決定是否截傳"
+    ],
+    "a": 2,
+    "c": [
+      "『二壘！攔住擊跑員！』",
+      "『中繼！本壘！截傳準備！』",
+      "『本壘！直接長傳！』，不先確認中繼隊友有無就位"
+    ],
+    "b": 1,
+    "why": "能否用中繼縮短時間取決於落點與站位；正確口令應同時給中繼與本壘方向，且保留改傳其他壘包的判斷。",
+    "video": {
+      "id": "yEa1ZUNigrM",
+      "source": "MLB 官方",
+      "title": "洋基精準中繼回傳本壘",
+      "angle": "防守｜外野中繼"
+    }
   },
   {
-    title:"三壘有人，外野飛球可能接殺",
-    d:["先觀察接殺、再觸壘及推進機會","不看球直接跑","可不依序跑壘"],a:0,
-    c:["大家都離場","直接衝，不用看！","接殺！確認回壘後再判斷！"],b:2,
-    why:"飛球接殺後，跑者推進必須符合再觸壘要求。"
+    "title": "【進攻決策】中職延長賽：犧牲飛球與觸壘時機",
+    "d": [
+      "外野飛球夠深就先離開三壘衝本壘，即使尚未接殺也先搶速度",
+      "先站穩三壘準備，確認外野接殺與球的深度後合法再觸壘、依外野手回傳能力決定衝本壘",
+      "等外野手完成回傳內野之後才離開三壘，避免被長傳觸殺"
+    ],
+    "a": 1,
+    "c": [
+      "『球夠深，現在直接跑！』",
+      "『不要離壘，等下一個打者再推進！』",
+      "『先踩三壘！接殺後看回傳再衝！』"
+    ],
+    "b": 2,
+    "why": "犧牲飛球是以一個出局數換取可能的得分。跑者須把握再觸壘時機，三壘指導員應明確提示外野接殺、距離與跑壘風險。",
+    "video": {
+      "id": "RjS-ELn1ZHs",
+      "source": "CPBL 官方",
+      "title": "延長賽犧牲飛球攻下超前分",
+      "angle": "進攻｜關鍵局面"
+    }
   },
   {
-    title:"三壘側短打，三壘手向前接球",
-    d:["所有守備員追同一顆球","由接球員處理，其他人依分工補位","等跑者到壘後才反應"],a:1,
-    c:["我接！隊友補位！","不用溝通","全部站著不動"],b:0,
-    why:"短打守備需要分工與溝通，傳球目標仍依跑者與球路決定。"
+    "title": "【進攻決策】MLB 強迫取分：三壘跑者與打者的默契",
+    "d": [
+      "採強迫取分時，三壘跑者先觀察觸擊球是否落地，之後才從三壘啟動",
+      "先依教練暗號約定強迫取分或安全觸擊、啟動時機與落點；打者控制短打，跑者按約定配合",
+      "決定以觸擊得分後，只需要讓打者知道戰術，三壘跑者依臨場判斷自行啟動"
+    ],
+    "a": 1,
+    "c": [
+      "打者、跑者、三壘指導員在投球前確認一致暗號與啟動時機，避免臨場資訊不一致",
+      "暗號只傳給打者，由打者完成觸擊後再通知跑者",
+      "暗號只傳給三壘跑者，打者以平常方式自由選擇揮擊或觸擊"
+    ],
+    "b": 0,
+    "why": "強迫取分的關鍵是投球前約定戰術，以及打者觸擊落點和跑者啟動時機。影片是實際成功案例；隊員應解釋失敗風險與替代方案。",
+    "video": {
+      "id": "icof09lslAk",
+      "source": "MLB 官方",
+      "title": "Iglesias 強迫取分觸擊",
+      "angle": "進攻｜觸擊與跑者配合"
+    }
   }
 ];
 
@@ -800,48 +1040,72 @@ function opts(p,i,which,list,selected){
       data-idx="${i}" data-choice="${n}" aria-pressed="${selected===n}">${"ABC"[n]}. ${safe(text)}</button>`
   ).join("")}</div>`;
 }
+function videoCard(meta){
+  const id=String(meta.id||"").replace(/[^A-Za-z0-9_-]/g,"");
+  if(!id)return "";
+  const youtube="https://www.youtube.com/watch?v="+id;
+  return `<div class="film-card">
+      <div class="film-top"><span class="film-tag">${safe(meta.source)}｜${safe(meta.angle)}</span><strong>${safe(meta.title)}</strong></div>
+      <details class="film-details"><summary>▶ 展開實戰影片，再作答</summary>
+        <div class="film-frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0"
+          title="${safe(meta.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      </details>
+      <p class="film-hint">建議先暫停在關鍵傳球／跑壘瞬間，自己判斷再選答案。若影片無法內嵌，<a href="${youtube}" target="_blank" rel="noopener noreferrer">開啟 YouTube 官方影片 ↗</a>。</p>
+    </div>`;
+}
 function basicQuiz(p){
-  return panel("第一關｜守備位置與職責測驗",`
-    <p>學習目標：能正確辨識守備位置並說明基本職責。10 題至少答對 8 題（80%）為通過。</p>
-    ${BASIC_Q.map((q,i)=>`<div class="quiz"><span class="eyebrow">QUESTION ${i+1} / 10</span>
-    <h3>${i+1}. ${q[0]}</h3>${opts(p,i,"basic",q[1],p.basicAnswers[i])}
-    ${p.basicSubmitted?`<div class="answer ${p.basicAnswers[i]===q[2]?"":"bad"}">
-      ${p.basicAnswers[i]===q[2]?"✓ 答對":"✕ 答錯"}。
-      正確答案：${q[1][q[2]]}。${q[3]}</div>`:""}</div>`).join("")}
-    <button class="btn primary" data-act="submit-basic">提交 10 題測驗</button>
-    ${p.basicSubmitted?`<div class="result ${basicScore(p)<8?"pending":""}"><h2>${basicScore(p)>=8?"✓ 認知測驗通過":"認知測驗未達標"}</h2>
-      <p>答對 ${basicScore(p)}/10 題，正確率 ${basicScore(p)*10}%。</p></div>`:""}`);
+  return panel("第一關｜CPBL × MLB 實戰判斷（新隊員）",`
+    <p>🎯 <strong>學習目標：</strong>看懂壘包封殺與觸殺差異、守備員職責、接傳球順序及基本攻擊跑壘規則。</p>
+    <div class="notice">本題庫以 CPBL、MLB 官方實戰畫面延伸為<strong>壘球情境模擬</strong>；各題假設的出局數與壘上配置以題目敘述為準，不一定等同原影片。棒球畫面供戰術觀察，實際壘球規則以課堂採用的競賽規則為準。10 題答對至少 8 題為達標，成績版本：2026 實戰影片題庫。</div>
+    ${BASIC_Q.map((q,i)=>`<div class="quiz">
+      <span class="eyebrow">PLAY STUDY ${i+1} / 10</span>
+      ${videoCard(q[4])}
+      <h3>${i+1}. ${safe(q[0])}</h3>
+      ${opts(p,i,"basic",q[1],p.basicAnswers[i])}
+      ${p.basicSubmitted?`<div class="answer ${p.basicAnswers[i]===q[2]?"":"bad"}">
+        ${p.basicAnswers[i]===q[2]?"✓ 判斷正確":"✕ 請重新檢視球路與跑者位置"}<p><strong>關鍵判斷：</strong>${safe(q[3])}</p>
+        <p>建議答案：${safe(q[1][q[2]])}</p></div>`:""}
+    </div>`).join("")}
+    <button class="btn primary" data-act="submit-basic">提交 10 題實戰測驗並儲存</button>
+    ${p.basicSubmitted?`<div class="result ${basicScore(p)<8?"pending":""}">
+      <h2>${basicScore(p)>=8?"✓ 影片情境認知達標":"尚未達到 80% 門檻"}</h2>
+      <p>答對 ${basicScore(p)} / 10 題（${basicScore(p)*10}%）。基本動作仍須教練現場檢核。</p></div>`:""}`);
 }
 function skillQuiz(p){
-  return panel("第二關｜基本動作檢核",`<p>由幹部在實體練習時觀察。五項技能至少四項達成，且必須記錄幹部確認。</p>
-    <div class="notice">以下勾選為實作觀察紀錄，不是隊員觀看影片後的自我認證。</div>
-    ${SKILL_ITEMS.map((item,i)=>`<label class="checkrow">
-      <input type="checkbox" data-check="skill" data-idx="${i}" ${p.skills[i]?"checked":""}>
-      <span><strong>${i+1}. ${item[0]}</strong><small>${item[1]}</small></span></label>`).join("")}
-    <p class="muted">目前達成：${p.skills.filter(Boolean).length}/5 項。</p>`);
+  return panel("第二關｜基本動作教練檢核",`<p>本項必須在實際壘球練習中由教練親自觀察。五項動作達成至少四項，才符合企劃書標準；隊員不得自行勾選通過。</p>
+    ${SKILL_ITEMS.map((item,i)=>`<div class="checkrow">
+      <span><strong>${i+1}. ${safe(item[0])}</strong><small>${safe(item[1])}</small></span>
+      <span style="margin-left:auto;white-space:nowrap">${badge(Boolean(p.skills[i]))}</span>
+    </div>`).join("")}
+    <p class="muted">教練已確認：${p.skills.filter(Boolean).length} / 5 項。要變更成績請至「教練端」操作。</p>`);
 }
 function advancedQuiz(p){
-  return panel("第一關｜攻防情境判斷與團隊溝通",`
-    <p>每一情境需同時具備：戰術判斷正確、溝通口令正確，以及幹部確認實際溝通表現。5 個情境至少完成 4 個。</p>
+  return panel("進階關｜職棒實戰攻防決策與團隊溝通（舊隊員）",`
+    <p>🎯 <strong>學習目標：</strong>依球路、跑者位置、出局數與風險選擇攻防戰術，並以可執行口令完成協作。</p>
+    <div class="notice">每題有兩個判斷：① 戰術處置，② 溝通口令（口令請依題意作答）。兩者同時正確，且教練現場確認模擬演練，才計入「完整情境」。共 5 題，至少 4 題達標。影片為官方案例，題目的局面可能是延伸情境，請以題幹為準。</div>
     ${ADV_Q.map((q,i)=>`<div class="quiz">
-      <span class="eyebrow">SCENARIO ${i+1} / 5</span>
-      <h3>${i+1}. ${q.title}</h3>
-      <p><strong>① 你會選擇哪一種戰術？</strong></p>
+      <span class="eyebrow">GAME FILM ${i+1} / 5｜${i<3?"守備":"進攻"}</span>
+      ${videoCard(q.video)}
+      <h3>${i+1}. ${safe(q.title)}</h3>
+      <p><strong>① 在題目設定的情況下，你會怎麼做？</strong></p>
       ${opts(p,i,"advanced-decision",q.d,p.advancedDecisions[i])}
-      <p style="margin-top:18px"><strong>② 應該使用什麼口令？</strong></p>
+      <p style="margin-top:18px"><strong>② 若你是場上的決策者或指導員，應如何傳遞訊息？</strong></p>
       ${opts(p,i,"advanced-call",q.c,p.advancedCalls[i])}
       ${p.advancedSubmitted?`<div class="answer ${advOnline(p,i)?"":"bad"}">
-        ${advOnline(p,i)?"✓ 線上判斷正確":"✕ 尚未同時答對戰術與口令"}。
-        ${q.why}<div>正確戰術：${q.d[q.a]}</div><div>正確口令：${q.c[q.b]}</div></div>`:""}
-      <label class="checkrow"><input type="checkbox" data-check="observed" data-idx="${i}" ${p.observed[i]?"checked":""}>
-        <span><strong>幹部現場檢核：已完成此情境的實際團隊溝通</strong>
-        <small>須在模擬演練中確實發出適當口令並完成協作。</small></span></label>
+        ${advOnline(p,i)?"✓ 兩項判斷皆正確":"✕ 戰術或口令需要修正"}
+        <p>${safe(q.why)}</p><p><strong>最佳戰術：</strong>${safe(q.d[q.a])}</p>
+        <p><strong>溝通方式：</strong>${safe(q.c[q.b])}</p></div>`:""}
+      <div class="checkrow">
+        <span><strong>③ 教練實戰模擬檢核</strong><small>需實際完成站位、呼叫與接傳球／跑壘配合，由教練端紀錄。</small></span>
+        <span style="margin-left:auto;white-space:nowrap">${badge(Boolean(p.observed[i]))}</span>
+      </div>
     </div>`).join("")}
-    <button class="btn primary" data-act="submit-advanced">提交五個情境測驗</button>
+    <button class="btn primary" data-act="submit-advanced">提交五個攻防情境並儲存</button>
     ${p.advancedSubmitted?`<div class="result ${advScore(p)<4?"pending":""}">
-      <h2>情境評量結果</h2>
-      <p>線上戰術與口令正確：${ADV_Q.filter((q,i)=>advOnline(p,i)).length}/5。
-      同時有現場溝通紀錄：${advScore(p)}/5。通過門檻為 4 個完整情境，並需幹部確認。</p></div>`:""}`);
+      <h2>攻防評量結果</h2>
+      <p>線上兩項皆正確：${ADV_Q.filter((q,i)=>advOnline(p,i)).length} / 5；
+      加計教練現場檢核：${advScore(p)} / 5。門檻為至少 4 個完整情境。</p></div>`:""}`);
 }
 function createToolbar(){
   const p=player();
@@ -1012,10 +1276,12 @@ document.addEventListener("click",event=>{
     save();render(true);return;
   }
   if(act==="submit-basic"){
+    if(signedInUser)return;
     if(p.basicAnswers.some(x=>x===null)){alert("請先完成全部 10 題。");return}
     p.basicSubmitted=true;save();render(true);return;
   }
   if(act==="submit-advanced"){
+    if(signedInUser)return;
     if(p.advancedDecisions.some(x=>x===null)||p.advancedCalls.some(x=>x===null)){
       alert("請先完成五個情境的戰術判斷及口令。");return;
     }
@@ -1257,8 +1523,8 @@ async function refreshCloudData(){
   p.id=user.id;
   p.completed=(progressResult.data||[]).filter(x=>x.completed&&LEARN_IDS.includes(x.unit_id)).map(x=>x.unit_id);
   const quizRows=quizResult.data||[];
-  const latestBasic=quizRows.find(x=>x.quiz_kind==="basic");
-  const latestAdvanced=quizRows.find(x=>x.quiz_kind==="scenario");
+  const latestBasic=quizRows.find(x=>x.quiz_kind==="basic"&&x.answers?.bankVersion===QUESTION_BANK_VERSION);
+  const latestAdvanced=quizRows.find(x=>x.quiz_kind==="scenario"&&x.answers?.bankVersion===QUESTION_BANK_VERSION);
   if(latestBasic){
     const answers=latestBasic.answers||{};
     const arr=Array.isArray(answers)?answers:answers.basic;
@@ -1274,6 +1540,7 @@ async function refreshCloudData(){
   const seen=new Set();
   let practiceRecord=null;
   for(const item of checksResult.data||[]){
+    if(item.check_kind==="scenario_communication"&&!String(item.notes||"").includes(QUESTION_BANK_VERSION))continue;
     const key=item.check_kind+":"+item.item_no;
     if(seen.has(key))continue;seen.add(key);
     if(item.check_kind==="basic_skill"&&item.item_no>=1&&item.item_no<=5)p.skills[item.item_no-1]=Boolean(item.passed);
@@ -1291,12 +1558,12 @@ async function sendQuiz(p,kind){
   let answers,score,total,passed;
   if(kind==="basic"){
     if(p.basicAnswers.some(x=>!Number.isInteger(x))){alert("請完成全部十題。");return;}
-    answers={basic:[...p.basicAnswers]};score=basicScore(p);total=10;passed=score>=8;
+    answers={bankVersion:QUESTION_BANK_VERSION,basic:[...p.basicAnswers]};score=basicScore(p);total=10;passed=score>=8;
   }else{
     if(p.advancedDecisions.some(x=>!Number.isInteger(x))||p.advancedCalls.some(x=>!Number.isInteger(x))){
       alert("請先完成五個情境的戰術判斷與口令。");return;
     }
-    answers={decisions:[...p.advancedDecisions],calls:[...p.advancedCalls]};
+    answers={bankVersion:QUESTION_BANK_VERSION,decisions:[...p.advancedDecisions],calls:[...p.advancedCalls]};
     score=ADV_Q.filter((q,i)=>advOnline(p,i)).length;total=5;passed=score>=4;
   }
   const {error}=await sbClient.from("quiz_attempts").insert({
