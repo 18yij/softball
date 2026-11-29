@@ -130,6 +130,26 @@ h1,h2,h3,p{margin-top:0}
 @media(max-width:1100px){.topnav a{padding:8px}.layout{gap:17px;grid-template-columns:225px minmax(0,1fr)}}
 @media(max-width:850px){.top{height:auto;min-height:68px;padding:12px 4%;flex-wrap:wrap}.topnav{order:3;width:100%;overflow:auto;flex-wrap:nowrap}.topnav a{white-space:nowrap}.layout{display:block}.side{position:static;max-height:none;margin-bottom:20px}.grid{grid-template-columns:repeat(2,1fr)}.scenario-tabs{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.hero{padding:35px 24px;min-height:285px}.grid,.grid.two,.role-grid,.metrics{grid-template-columns:1fr}.chapter{padding:22px}.scenario-tabs{grid-template-columns:1fr 1fr}.card,.panel{padding:17px}.user-pill{margin-left:0}.top{gap:11px}}
+
+/* 登入視窗 */
+.user-pill{border:0;cursor:pointer;transition:background .15s ease,transform .15s ease}
+.user-pill:hover{background:#cdebd7;transform:translateY(-1px)}
+.auth-backdrop[hidden],.auth-dialog [hidden]{display:none!important}
+.auth-backdrop{position:fixed;inset:0;background:#092f25b8;backdrop-filter:blur(7px);z-index:200;display:grid;place-items:center;padding:18px}
+.auth-dialog{position:relative;width:min(100%,480px);max-height:90vh;overflow-y:auto;border-radius:23px;background:#fff;padding:32px;box-shadow:0 26px 90px #0a2c2680;color:var(--ink)}
+.auth-dialog h2{font-size:27px;margin:4px 0 7px}
+.auth-dialog p{font-size:13px;color:#627a6c}
+.auth-close{position:absolute;right:16px;top:14px;border:0;border-radius:10px;background:#edf5ef;color:#246048;width:38px;height:38px;font-size:18px}
+.auth-tabs{display:flex;background:#edf5ef;padding:4px;border-radius:12px;margin:20px 0}
+.auth-tabs button{flex:1;border:0;border-radius:9px;background:transparent;color:#527b61;padding:10px;font-weight:800}
+.auth-tabs button.active{background:#1e6949;color:white}
+.auth-fields{display:grid;gap:12px}
+.auth-fields label{display:grid;gap:6px;font-weight:800;font-size:13px;color:#315a43}
+.auth-fields input{width:100%}
+.auth-note{font-size:12px;min-height:25px;margin-top:12px;overflow-wrap:anywhere}
+.auth-dialog .actions .btn{flex:1}
+@media(max-width:560px){.auth-dialog{padding:25px 20px}.auth-dialog h2{font-size:23px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -145,8 +165,47 @@ h1,h2,h3,p{margin-top:0}
     <a href="#/assessment" data-top="assessment">學習評量</a>
   </nav>
   <a id="coachShortcut" class="btn" href="coach.html" hidden>教練管理</a>
-  <span class="user-pill" id="userPill">尚未建立隊員資料</span>
+  <button class="user-pill" id="userPill" type="button" data-act="open-auth" aria-haspopup="dialog" aria-controls="loginDialog">登入／註冊</button>
 </header>
+<div class="auth-backdrop" id="loginDialog" hidden>
+  <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle" tabindex="-1">
+    <button class="auth-close" type="button" data-act="close-auth" aria-label="關閉登入視窗">✕</button>
+    <span class="eyebrow">SOFTBALL LAB ACCOUNT</span>
+    <h2 id="authTitle">登入學習平台</h2>
+    <p>登入後，你的教材進度與評量紀錄會儲存在個人帳號中。</p>
+    <div id="authGuest">
+      <div class="auth-tabs" role="group" aria-label="登入與註冊">
+        <button id="authTabLogin" type="button" data-act="auth-tab" data-mode="login" class="active">登入</button>
+        <button id="authTabSignup" type="button" data-act="auth-tab" data-mode="signup">註冊</button>
+      </div>
+      <div class="auth-fields">
+        <label id="authNameWrap" hidden>隊員姓名
+          <input id="cloudName" autocomplete="name" maxlength="40" placeholder="請輸入真實姓名">
+        </label>
+        <label>電子郵件
+          <input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com">
+        </label>
+        <label>密碼
+          <input id="cloudPassword" type="password" autocomplete="current-password" minlength="6" placeholder="請輸入密碼">
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-act="cloud-login" id="modalLoginBtn">登入</button>
+        <button type="button" class="btn primary" data-act="cloud-signup" id="modalSignupBtn" hidden>建立隊員帳號</button>
+      </div>
+      <p class="muted">新註冊帳號預設為新隊員。舊隊員身分由教練確認後調整。</p>
+    </div>
+    <div id="authAccount" hidden>
+      <p id="authIdentity"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" data-act="goto-assessment">查看我的學習評量</button>
+        <button type="button" class="btn" data-act="cloud-logout">登出帳號</button>
+      </div>
+      <p id="authCoachLink" hidden><a class="btn" href="coach.html">進入教練管理端 →</a></p>
+    </div>
+    <p class="auth-note" id="authMessage" role="status" aria-live="polite"></p>
+  </section>
+</div>
 <div class="layout">
   <aside class="side" id="sidebar" aria-label="學習導覽"></aside>
   <main class="main" id="main" tabindex="-1">
@@ -1069,26 +1128,86 @@ let currentAccountEmail="";
 
 function setCloudStatus(message,isError){
   authNotice=message;
-  const el=document.getElementById("cloudStatus");
-  if(el){el.textContent=message;el.style.color=isError?"#a34d33":"#1b8651";}
+  for(const id of ["cloudStatus","authMessage"]){
+    const el=document.getElementById(id);
+    if(el){el.textContent=message;el.style.color=isError?"#a34d33":"#1b8651";}
+  }
 }
 function readField(id){return document.getElementById(id)?.value?.trim()||""}
 function cloudToolbar(){
   const p=player();
-  const info=p?'<p>目前登入：<strong>'+safe(p.name)+'</strong>｜'+(p.role==="new"?"新隊員":"舊隊員")+
-    '。測驗提交後將儲存到 Supabase，現場技能只能由教練端檢核。</p>':
-    '<p>請先登入自己的帳號；每位隊員的學習進度與評量紀錄會分別保存。</p>';
-  const fields=signedInUser?'<div class="actions"><button class="btn" data-act="cloud-logout">登出帳號</button>'+
-    (accountRole==="coach"?'<a class="btn primary" href="coach.html">前往教練管理端 →</a>':"")+'</div>':
-    '<div class="form-row"><label>姓名 <input id="cloudName" autocomplete="name" placeholder="首次註冊時填寫"></label></div>'+
-    '<div class="form-row"><label>Email <input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>'+
-    '<label>密碼 <input id="cloudPassword" type="password" autocomplete="current-password" minlength="6" placeholder="至少 6 字元" required></label></div>'+
-    '<div class="actions"><button class="btn primary" data-act="cloud-login">登入</button>'+
-    '<button class="btn" data-act="cloud-signup">註冊新隊員帳號</button></div>'+
-    '<p class="muted">新帳號預設是新隊員；舊隊員身分須由教練確認後在 Supabase 的 profiles 調整。</p>';
-  return '<section class="panel"><h2>隊員帳號與評量紀錄</h2>'+info+fields+
+  const summary=p?
+    '<p>目前登入：<strong>'+safe(p.name)+'</strong>｜'+(p.role==="new"?"新隊員":"舊隊員")+
+    '。你的線上測驗與教材進度會儲存在 Supabase；實作技能由教練另外檢核。</p>':
+    '<p>請點擊右上角的「登入／註冊」，使用個人帳號進行評量，進度會分別保存。</p>';
+  const actions='<div class="actions"><button class="btn primary" type="button" data-act="open-auth">'+
+    (signedInUser?"管理我的帳號":"登入／註冊")+'</button>'+
+    (accountRole==="coach"?'<a href="coach.html" class="btn">前往教練管理端 →</a>':"")+'</div>';
+  return '<section class="panel"><h2>隊員帳號與評量紀錄</h2>'+summary+actions+
     '<p id="cloudStatus" role="status" class="muted">'+safe(authNotice)+'</p></section>';
 }
+function setAuthMode(mode){
+  const signup=mode==="signup";
+  document.getElementById("authNameWrap").hidden=!signup;
+  document.getElementById("modalLoginBtn").hidden=signup;
+  document.getElementById("modalSignupBtn").hidden=!signup;
+  document.getElementById("authTabLogin").classList.toggle("active",!signup);
+  document.getElementById("authTabSignup").classList.toggle("active",signup);
+  document.getElementById("authTitle").textContent=signup?"建立新隊員帳號":"登入學習平台";
+  document.getElementById("cloudPassword").autocomplete=signup?"new-password":"current-password";
+  setCloudStatus("",false);
+}
+function updateAuthDialog(){
+  const isIn=!!signedInUser;
+  document.getElementById("authGuest").hidden=isIn;
+  document.getElementById("authAccount").hidden=!isIn;
+  if(isIn){
+    const p=player();
+    document.getElementById("authTitle").textContent="我的帳號";
+    document.getElementById("authIdentity").textContent=(p?.name||"隊員")+"｜"+
+      (accountRole==="coach"?"教練":p?.role==="old"?"舊隊員":"新隊員")+
+      "｜"+currentAccountEmail;
+    document.getElementById("authCoachLink").hidden=accountRole!=="coach";
+  }else{
+    setAuthMode("login");
+  }
+}
+function openAuth(){
+  const dialog=document.getElementById("loginDialog");
+  updateAuthDialog();
+  dialog.hidden=false;
+  document.body.style.overflow="hidden";
+  const focusTarget=signedInUser?dialog.querySelector('[data-act="cloud-logout"]'):
+    document.getElementById("cloudEmail");
+  focusTarget?.focus();
+}
+function closeAuth(){
+  document.getElementById("loginDialog").hidden=true;
+  document.body.style.overflow="";
+  document.getElementById("userPill")?.focus();
+}
+document.getElementById("cloudPassword").addEventListener("keydown",function(ev){
+  if(ev.key!=="Enter")return;
+  ev.preventDefault();
+  const signup=!document.getElementById("modalSignupBtn").hidden;
+  document.querySelector('[data-act="'+(signup?"cloud-signup":"cloud-login")+'"]')?.click();
+});
+document.getElementById("loginDialog").addEventListener("click",function(ev){
+  if(ev.target===this)closeAuth();
+});
+document.addEventListener("keydown",function(ev){
+  const dialog=document.getElementById("loginDialog");
+  if(dialog.hidden)return;
+  if(ev.key==="Escape"){ev.preventDefault();closeAuth();return;}
+  if(ev.key==="Tab"){
+    const visible=[...dialog.querySelectorAll('button:not([hidden]),a:not([hidden]),input:not([hidden])')]
+      .filter(el=>!el.closest("[hidden]")&&!el.disabled);
+    if(!visible.length)return;
+    const first=visible[0],last=visible[visible.length-1];
+    if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus();}
+    else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus();}
+  }
+});
 createToolbar=cloudToolbar;
 coachPanel=function(p){
   return panel("實體技能與教練認證",
@@ -1113,7 +1232,7 @@ const baseBuildSidebar=buildSidebar;
 buildSidebar=function(){
   baseBuildSidebar();
   const pill=document.getElementById("userPill");
-  if(!signedInUser)pill.textContent="尚未登入｜前往學習評量";
+  pill.textContent=signedInUser?(player()?.name||"我的帳號")+" ▾":"登入／註冊";
   const link=document.getElementById("coachShortcut");
   if(link)link.hidden=accountRole!=="coach";
 };
@@ -1204,6 +1323,14 @@ async function setCloudProgress(p,id){
 document.addEventListener("click",async function(ev){
   const b=ev.target.closest("[data-act]");if(!b)return;
   const act=b.dataset.act;
+  if(["open-auth","close-auth","auth-tab","goto-assessment"].includes(act)){
+    ev.stopPropagation();ev.preventDefault();
+    if(act==="open-auth")openAuth();
+    if(act==="close-auth")closeAuth();
+    if(act==="auth-tab")setAuthMode(b.dataset.mode);
+    if(act==="goto-assessment"){closeAuth();navigate("assessment");}
+    return;
+  }
   const handled=["cloud-login","cloud-signup","cloud-logout","submit-basic","submit-advanced",
     "complete","verify-coach","reset-assessment","add-player","export"].includes(act);
   if(!handled)return;
@@ -1216,7 +1343,7 @@ document.addEventListener("click",async function(ev){
       if(!email||!password){setCloudStatus("請輸入 Email 與密碼",true);return;}
       const {error}=await sbClient.auth.signInWithPassword({email,password});
       if(error){setCloudStatus("登入失敗："+error.message,true);return;}
-      await refreshCloudData();return;
+      await refreshCloudData();closeAuth();return;
     }
     if(act==="cloud-signup"){
       const name=readField("cloudName"),email=readField("cloudEmail"),password=document.getElementById("cloudPassword")?.value||"";
@@ -1227,16 +1354,16 @@ document.addEventListener("click",async function(ev){
       });
       if(error){setCloudStatus("註冊失敗："+error.message,true);return;}
       if(!data.session){setCloudStatus("已提交註冊，請前往信箱確認驗證信，再回網站登入。",false);}
-      else{await refreshCloudData();setCloudStatus("註冊成功，已登入！",false);}
+      else{await refreshCloudData();setCloudStatus("註冊成功，已登入！",false);closeAuth();}
       return;
     }
     if(act==="cloud-logout"){
       const {error}=await sbClient.auth.signOut();
       if(error){setCloudStatus("登出失敗："+error.message,true);return;}
       signedInUser=null;accountRole="player";database={active:null,players:[]};
-      authNotice="已安全登出。";render(true);return;
+      authNotice="已安全登出。";closeAuth();render(true);return;
     }
-    if(!signedInUser){alert("請先到學習評量頁登入。");navigate("assessment");return;}
+    if(!signedInUser){openAuth();setCloudStatus("請先登入才能儲存學習成果。",true);return;}
     const p=player();if(!p){alert("尚未讀取到隊員資料。");return;}
     if(act==="complete"){await setCloudProgress(p,currentPage);return;}
     if(act==="submit-basic"||act==="submit-advanced"){
