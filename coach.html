@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c32">
+<title>SOFTBALL LAB｜教練管理端</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#193c32;--green:#267a50;--mint:#e0f2e6;--bg:#f4f7f2;--border:#dae6dd;--muted:#6b8476}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;line-height:1.65}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #ddad75;outline-offset:2px}
+header{background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;padding:12px max(4%,calc((100vw - 1400px)/2));display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{width:44px;height:44px;border-radius:13px;background:#123c32;color:#d9f9d8;font-size:23px;display:grid;place-items:center}
+.brand{font-weight:900;line-height:1.2}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+header nav{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto;align-items:center}
+main{max-width:1400px;margin:0 auto;padding:30px 4% 75px}
+.hero{background:linear-gradient(120deg,#123c32,#276448);padding:34px;border-radius:23px;color:white;margin-bottom:24px}
+.hero h1{font-size:clamp(27px,4vw,42px);line-height:1.2;margin:7px 0}
+.hero p{color:#def0e3;max-width:850px}
+.eyebrow{font-size:12px;letter-spacing:.13em;font-weight:900;color:#afeac5}
+.panel,.card{background:white;border:1px solid var(--border);border-radius:19px;padding:23px}
+.panel{margin-bottom:17px}
+.panel h2{margin:0 0 14px;font-size:21px}
+.panel h3{font-size:17px;margin:0 0 9px}
+.panel p{font-size:13px;color:#657c6e}
+.btn{padding:10px 15px;border:1px solid #caddd0;background:#eef5ee;color:#1b6043;border-radius:10px;font-weight:800;min-height:42px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:#16623f;border-color:#16623f;color:white}
+.btn:hover{filter:brightness(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{padding:11px 12px;border:1px solid #ccdcd1;background:white;color:#243e32;border-radius:10px;max-width:100%}
+textarea{resize:vertical}
+.form-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.form-row label{display:grid;gap:4px;font-size:12px;font-weight:800}
+.muted{font-size:12px;color:var(--muted)}
+.error{color:#ad5737!important}
+.success{color:#197647!important}
+.grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px}
+.roster{max-height:70vh;overflow:auto}
+.roster button{display:block;text-align:left;width:100%;border:1px solid #dfe9e0;background:#f8fbf8;padding:13px;border-radius:12px;margin:0 0 8px;color:#315943}
+.roster button.active{background:#e0f3e7;border-color:#5fa27c}
+.roster button span{display:block;font-weight:850}
+.roster small{display:block;color:#768b7d;font-size:11px;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+.metric{border:1px solid #d9e7dc;border-radius:13px;padding:14px;background:#f9fcf9}
+.metric b{display:block;font-size:23px;color:#1e6f4b}
+.metric small{font-size:11px;color:var(--muted)}
+.tag{font-size:11px;border-radius:25px;padding:3px 9px;background:#dff3e6;color:#186445;font-weight:900}
+.tag.warn{background:#fff0e0;color:#a46d3f}
+.checkitem{display:flex;align-items:start;gap:11px;border-bottom:1px solid #e4eee6;padding:12px 0;font-size:13px}
+.checkitem input{width:19px;height:19px;accent-color:#287f51;margin-top:3px;flex-shrink:0}
+.checkitem strong{display:block}
+.checkitem small{display:block;font-size:12px;color:var(--muted)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.notice{background:#fef3e6;border-left:4px solid #c68d58;border-radius:8px;padding:12px;font-size:12px;color:#795b3c}
+.empty{padding:27px;text-align:center;color:var(--muted)}
+footer{font-size:12px;color:var(--muted);margin:28px 0}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.roster{max-height:230px}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){main{padding:16px 4% 45px}.panel{padding:17px}.hero{padding:24px}.metrics,.split{grid-template-columns:1fr}header nav{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html#/home" class="logo" aria-label="返回壘球學習平台">◆</a>
+  <a href="index.html#/home" class="brand">SOFTBALL LAB<small>教練管理中心</small></a>
+  <nav><a class="btn" href="index.html#/home">← 回到隊員學習平台</a><button class="btn" id="reloadBtn" hidden>重新整理</button><button class="btn" id="logoutBtn" hidden>登出</button></nav>
+</header>
+<main>
+  <section class="hero"><span class="eyebrow">COACH DASHBOARD</span><h1>教學進度與評量管理</h1>
+    <p>根據新舊隊員不同學習目標，集中查看線上測驗、教材完成與現場實作檢核。所有正式檢核都記錄在 Supabase。</p>
+  </section>
+  <div id="message" role="status" aria-live="polite"></div>
+  <section class="panel" id="loginSection">
+    <h2>教練登入</h2>
+    <p>請使用具有 <code>account_role = coach</code> 權限的 Supabase 帳號。單靠輸入教練姓名無法取得權限。</p>
+    <form id="loginForm" class="form-row">
+      <label>電子郵件 <input id="loginEmail" type="email" autocomplete="email" required placeholder="教練帳號 Email"></label>
+      <label>密碼 <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="帳號密碼"></label>
+      <button type="submit" class="btn primary">登入管理端</button>
+    </form>
+  </section>
+  <section id="dashboard" hidden>
+    <div class="panel">
+      <div class="form-row" style="justify-content:space-between;align-items:center">
+        <div><h2 style="margin:0">全隊學習紀錄</h2><p style="margin:5px 0 0">新手須測驗至少 8/10 題及動作至少 4/5 項；舊隊員須完成至少 4/5 個完整情境。</p></div>
+        <div class="form-row"><input id="search" type="search" placeholder="搜尋隊員姓名"><button class="btn primary" id="exportBtn">匯出全隊 CSV</button></div>
+      </div>
+      <div class="metrics" id="teamMetrics"></div>
+    </div>
+    <div class="grid">
+      <aside class="panel"><h2>隊員清單</h2><div id="roster" class="roster"></div></aside>
+      <section id="details" class="panel"><div class="empty">請選擇左側隊員查看評量與進行檢核。</div></section>
+    </div>
+    <footer>平台教學成果檢核依課程目標設計，實際技能與溝通表現仍須以教練現場觀察為準。</footer>
+  </section>
+</main>
+<script>
+"use strict";
+const PROJECT_URL="https://wthfannthoesboitzsbs.supabase.co";
+const PUBLISHABLE_KEY="sb_publishable_exLvr_8dtYNRFp8HO1_lKg_QhR4JJmG";
+const supa=window.supabase.createClient(PROJECT_URL,PUBLISHABLE_KEY);
+const MODULES={new:["field","rules","skills","positions"],old:["coverage","tactics","firstperson"]};
+const SKILLS=[
+  ["準備姿勢","保持適當重心、膝蓋微彎，能隨時啟動。"],
+  ["滾地球接捕","移動至來球路線，降低手套並穩定接球。"],
+  ["基本接球","能追蹤來球並以正確手套動作接住。"],
+  ["基本傳球","能朝目標跨步並控制傳球方向。"],
+  ["恢復守備","動作結束後保持平衡，回到準備位置。"]
+];
+const SCENES=[
+  "一壘有人，游擊方向滾地球",
+  "一壘手離壘處理滾地球",
+  "中外野安打，跑者可能推進",
+  "三壘有人，外野飛球可能接殺",
+  "三壘側短打，三壘手向前接球"
+];
+const ANSWERS=[[0,1],[1,0],[2,1],[0,2],[1,0]];
+const EXERCISES={
+  new:["基本傳接球","滾地球接捕","守備站位"],
+  old:["雙殺配合","一壘補位","外野中繼回傳","攻防情境演練"]
+};
+const $=id=>document.getElementById(id);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const time=s=>s?new Date(s).toLocaleString("zh-TW"):"－";
+let me=null,selectedId=null,profiles=[],progress=[],quizzes=[],checks=[],busy=false;
+function flash(msg,bad){
+  $("message").innerHTML='<div class="panel '+(bad?"error":"success")+'" style="padding:12px 17px">'+safe(msg)+'</div>';
+}
+function latestQuiz(id,kind){return quizzes.find(q=>q.player_id===id&&q.quiz_kind===kind)||null;}
+function lastCheck(id,kind,item){
+  return checks.find(c=>c.player_id===id&&c.check_kind===kind&&Number(c.item_no)===item)||null;
+}
+function calc(id){
+  const p=profiles.find(x=>x.id===id);
+  if(!p)return null;
+  const type=p.member_type==="old"?"old":"new";
+  const all=MODULES[type];
+  const done=progress.filter(x=>x.player_id===id&&x.completed&&all.includes(x.unit_id)).length;
+  const basic=latestQuiz(id,"basic");
+  const advanced=latestQuiz(id,"scenario");
+  const skills=SKILLS.map((x,i)=>Boolean(lastCheck(id,"basic_skill",i+1)?.passed));
+  const observed=SCENES.map((x,i)=>Boolean(lastCheck(id,"scenario_communication",i+1)?.passed));
+  const practice=lastCheck(id,"practice",1);
+  let completeScenarios=0;
+  if(advanced?.answers){
+    const a=advanced.answers;
+    if(Array.isArray(a.decisions)&&Array.isArray(a.calls)){
+      for(let i=0;i<5;i++){
+        if(a.decisions[i]===ANSWERS[i][0]&&a.calls[i]===ANSWERS[i][1]&&observed[i])completeScenarios++;
+      }
+    }
+  }
+  const quizPass=type==="new"?Boolean(basic&&basic.score>=8):completeScenarios>=4;
+  const skillsPass=type==="new"?skills.filter(Boolean).length>=4:true;
+  const practicePass=Boolean(practice?.passed);
+  const modulesPass=done===all.length;
+  return {p,type,done,total:all.length,basic,advanced,skills,observed,completeScenarios,
+    practice,quizPass,skillsPass,practicePass,modulesPass,
+    passed:quizPass&&skillsPass&&practicePass&&modulesPass};
+}
+function metric(title,value,description){
+  return '<div class="metric"><small>'+safe(title)+'</small><b>'+safe(value)+'</b><small>'+safe(description)+'</small></div>';
+}
+function renderTeam(){
+  const n=profiles.length;
+  const newbies=profiles.filter(p=>p.member_type!=="old").length;
+  const passed=profiles.filter(p=>calc(p.id)?.passed).length;
+  $("teamMetrics").innerHTML=metric("隊員總數",n,"包含所有已註冊資料")+
+    metric("新隊員",newbies,"基礎課程／10 題測驗")+
+    metric("舊隊員",n-newbies,"守備戰術／情境評量")+
+    metric("全部達標",passed,n?Math.round(passed/n*100)+"%":"尚無資料");
+}
+function renderRoster(){
+  const q=$("search").value.trim().toLowerCase();
+  const list=profiles.filter(p=>(p.display_name||p.id).toLowerCase().includes(q));
+  $("roster").innerHTML=list.length?list.map(p=>{
+    const r=calc(p.id);
+    return '<button type="button" data-player="'+safe(p.id)+'" class="'+(selectedId===p.id?"active":"")+'">'+
+      '<span>'+safe(p.display_name||"未填姓名")+'</span>'+
+      '<small>'+(r.type==="old"?"舊隊員":"新隊員")+'｜教材 '+r.done+'/'+r.total+'｜'+
+      (r.passed?"✓ 全部達標":"待完成檢核")+'</small></button>';
+  }).join(""):'<div class="empty">沒有符合的隊員</div>';
+}
+function checkRows(r,kind,items){
+  return items.map((x,i)=>{
+    const title=Array.isArray(x)?x[0]:x;
+    const desc=Array.isArray(x)?x[1]:"須在模擬情境中實際溝通與協作";
+    const item=lastCheck(r.p.id,kind,i+1);
+    return '<label class="checkitem"><input type="checkbox" data-kind="'+kind+'" data-item="'+(i+1)+'" '+(item?.passed?"checked":"")+'>'+
+      '<span><strong>'+(i+1)+'. '+safe(title)+'</strong><small>'+safe(desc)+'</small>'+
+      (item?'<small>最近確認：'+time(item.checked_at)+'</small>':"")+'</span></label>';
+  }).join("");
+}
+function renderDetails(){
+  if(!selectedId){$("details").innerHTML='<div class="empty">請選擇隊員</div>';return;}
+  const r=calc(selectedId);
+  if(!r){$("details").innerHTML='<div class="empty">找不到隊員資料</div>';return;}
+  const name=safe(r.p.display_name||"未填姓名");
+  const baseQuiz=r.basic?String(r.basic.score)+"/"+String(r.basic.total):"尚未作答";
+  const advQuiz=r.advanced?String(r.advanced.score)+"/"+String(r.advanced.total):"尚未作答";
+  const quizText=r.type==="new"?
+    '<div class="metric"><small>守位與職責線上測驗</small><b>'+safe(baseQuiz)+'</b><small>至少 8/10 題</small></div>':
+    '<div class="metric"><small>戰術／口令線上答對</small><b>'+safe(advQuiz)+'</b><small>兩項答案都正確才算達成</small></div>'+
+    '<div class="metric"><small>完整情境（含現場溝通）</small><b>'+r.completeScenarios+'/5</b><small>至少 4/5 個</small></div>';
+  const list=r.type==="new"?checkRows(r,"basic_skill",SKILLS):checkRows(r,"scenario_communication",SCENES);
+  const pr=r.practice;
+  const opts=EXERCISES[r.type].map(v=>'<option value="'+safe(v)+'" '+(pr?.notes===v?"selected":"")+'>'+safe(v)+'</option>').join("");
+  $("details").innerHTML=
+    '<h2>'+name+' <span class="tag '+(r.type==="old"?"warn":"")+'">'+(r.type==="old"?"舊隊員":"新隊員")+'</span></h2>'+
+    '<p>隊員 ID：<code>'+safe(r.p.id)+'</code>。程度與姓名如需調整，可由管理者在 Supabase 的 <code>profiles</code> 表編輯。</p>'+
+    '<div class="metrics">'+
+      metric("指定教材",r.done+"/"+r.total,r.modulesPass?"已完成":"仍有課程待完成")+
+      quizText+
+      metric("目前總評",r.passed?"通過":"未達標","須完成所有對應學習目標")+'</div>'+
+    '<div class="split"><div class="panel" style="padding:17px"><h3>教材完成情況</h3>'+
+      MODULES[r.type].map(id=>{
+        const x=progress.find(y=>y.player_id===r.p.id&&y.unit_id===id);
+        return '<p style="margin:7px 0">'+(x?.completed?"✓":"○")+' '+safe(id)+'</p>';
+      }).join("")+'</div>'+
+      '<div class="panel" style="padding:17px"><h3>線上測驗紀錄</h3>'+
+      '<p>最新測驗：'+(r.type==="new"?baseQuiz:advQuiz)+'</p>'+
+      '<p>提交時間：'+time((r.type==="new"?r.basic:r.advanced)?.submitted_at)+'</p>'+
+      '<p>測驗分數由隊員端依正確答案自動計算，教練不得直接改分。</p></div></div>'+
+    '<h3 style="margin-top:20px">'+(r.type==="new"?"五項基本動作現場檢核":"五個戰術情境溝通檢核")+'</h3>'+
+    '<div class="notice">僅能依現場實際表現勾選。每一次勾選或取消都會新增一筆包含教練 ID 與時間的紀錄。</div>'+
+    list+
+    '<h3 style="margin-top:22px">實體練習認證</h3>'+
+    '<p>指定數位教材以外，需至少完成一項相對應的實體練習。核定後將影響最終達標結果。</p>'+
+    '<div class="form-row"><label>練習類型 <select id="drillSelect">'+opts+'</select></label>'+
+    '<label><span>現場確認</span><span><input id="practicePassed" type="checkbox" '+(pr?.passed?"checked":"")+
+      '> 已完成</span></label><button class="btn primary" id="savePractice">儲存教練實作認證</button></div>'+
+    (pr?'<p class="muted">最近認證：'+time(pr.checked_at)+'</p>':"")+
+    '<p class="muted">檢核資料由教練帳號寫入資料庫；隊員只能查閱自己的成績與認證。</p>';
+}
+async function loadAll(){
+  const {data:{user},error:authError}=await supa.auth.getUser();
+  if(authError||!user){me=null;$("dashboard").hidden=true;$("loginSection").hidden=false;$("logoutBtn").hidden=true;$("reloadBtn").hidden=true;return;}
+  const {data:own,error:ownError}=await supa.from("profiles").select("id,account_role,display_name").eq("id",user.id).maybeSingle();
+  if(ownError||own?.account_role!=="coach"){
+    me=null;$("dashboard").hidden=true;$("loginSection").hidden=false;$("logoutBtn").hidden=false;
+    flash("此帳號沒有教練權限。請先在 Supabase 的 profiles 將 account_role 設為 coach。",true);return;
+  }
+  me=user;$("dashboard").hidden=false;$("loginSection").hidden=true;
+  $("logoutBtn").hidden=false;$("reloadBtn").hidden=false;
+  const [a,b,c,d]=await Promise.all([
+    supa.from("profiles").select("id,display_name,member_type,account_role,created_at").order("created_at",{ascending:true}),
+    supa.from("learning_progress").select("player_id,unit_id,completed"),
+    supa.from("quiz_attempts").select("player_id,quiz_kind,answers,score,total,submitted_at").order("submitted_at",{ascending:false}).limit(5000),
+    supa.from("skill_checks").select("player_id,check_kind,item_no,passed,coach_id,notes,checked_at").order("checked_at",{ascending:false}).limit(5000)
+  ]);
+  const error=[a,b,c,d].map(x=>x.error).find(Boolean);
+  if(error){flash("資料載入失敗："+error.message,true);return;}
+  profiles=(a.data||[]).filter(p=>p.account_role!=="coach");progress=b.data||[];quizzes=c.data||[];checks=d.data||[];
+  if(!selectedId||!profiles.some(p=>p.id===selectedId))selectedId=profiles[0]?.id||null;
+  renderTeam();renderRoster();renderDetails();
+  flash("已同步資料庫，共載入 "+profiles.length+" 位隊員。",false);
+}
+async function writeCheck(kind,item,passed,notes){
+  if(!me||!selectedId)return;
+  if(busy)return;
+  busy=true;
+  try{
+    const {error}=await supa.from("skill_checks").insert({
+      player_id:selectedId,check_kind:kind,item_no:item,passed:passed,
+      coach_id:me.id,notes:notes||null
+    });
+    if(error)throw error;
+    await loadAll();
+    flash("教練檢核已儲存至 Supabase。",false);
+  }catch(e){flash("儲存失敗："+e.message,true);await loadAll();}
+  finally{busy=false;}
+}
+function exportCSV(){
+  const headings=["姓名","身分","教材完成","守位測驗","情境線上測驗","基本技能達成","完整情境","現場練習","結果"];
+  const rows=[headings];
+  for(const p of profiles){
+    const r=calc(p.id);
+    rows.push([p.display_name||"未填姓名",r.type==="old"?"舊隊員":"新隊員",r.done+"/"+r.total,
+      r.basic?r.basic.score+"/"+r.basic.total:"",r.advanced?r.advanced.score+"/"+r.advanced.total:"",
+      r.skills.filter(Boolean).length+"/5",r.completeScenarios+"/5",r.practice?.passed?"已完成":"尚未完成",
+      r.passed?"通過":"未通過"]);
+  }
+  const csv=rows.map(row=>row.map(value=>{
+    let s=String(value??"");if(/^\s*[=+\-@]/.test(s))s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  }).join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="SOFTBALL_LAB_全隊評量.csv";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$("loginForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+  const button=ev.target.querySelector("button");button.disabled=true;
+  const {error}=await supa.auth.signInWithPassword({email,password});
+  button.disabled=false;
+  if(error){flash("登入失敗："+error.message,true);return;}
+  await loadAll();
+});
+$("logoutBtn").addEventListener("click",async()=>{
+  const {error}=await supa.auth.signOut();
+  if(error){flash("登出失敗："+error.message,true);return;}
+  me=null;selectedId=null;flash("已安全登出。",false);await loadAll();
+});
+$("reloadBtn").addEventListener("click",()=>loadAll());
+$("search").addEventListener("input",renderRoster);
+$("roster").addEventListener("click",ev=>{
+  const btn=ev.target.closest("button[data-player]");
+  if(btn){selectedId=btn.dataset.player;renderRoster();renderDetails();}
+});
+$("details").addEventListener("change",ev=>{
+  const input=ev.target.closest('input[data-kind]');
+  if(input)writeCheck(input.dataset.kind,Number(input.dataset.item),input.checked,"教練現場檢核");
+});
+$("details").addEventListener("click",ev=>{
+  if(!ev.target.closest("#savePractice"))return;
+  writeCheck("practice",1,$("practicePassed").checked,$("drillSelect").value);
+});
+$("exportBtn").addEventListener("click",exportCSV);
+supa.auth.onAuthStateChange(function(event){
+  if(event==="SIGNED_IN"||event==="SIGNED_OUT")setTimeout(()=>loadAll().catch(console.error),0);
+});
+loadAll().catch(e=>flash("系統啟動失敗："+e.message,true));
+</script>
+</body>
+</html>
