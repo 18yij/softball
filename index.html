@@ -131,6 +131,7 @@ h1,h2,h3,p{margin-top:0}
 @media(max-width:850px){.top{height:auto;min-height:68px;padding:12px 4%;flex-wrap:wrap}.topnav{order:3;width:100%;overflow:auto;flex-wrap:nowrap}.topnav a{white-space:nowrap}.layout{display:block}.side{position:static;max-height:none;margin-bottom:20px}.grid{grid-template-columns:repeat(2,1fr)}.scenario-tabs{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.hero{padding:35px 24px;min-height:285px}.grid,.grid.two,.role-grid,.metrics{grid-template-columns:1fr}.chapter{padding:22px}.scenario-tabs{grid-template-columns:1fr 1fr}.card,.panel{padding:17px}.user-pill{margin-left:0}.top{gap:11px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <header class="top">
@@ -143,6 +144,7 @@ h1,h2,h3,p{margin-top:0}
     <a href="#/firstperson" data-top="firstperson">第一視角 3D</a>
     <a href="#/assessment" data-top="assessment">學習評量</a>
   </nav>
+  <a id="coachShortcut" class="btn" href="coach.html" hidden>教練管理</a>
   <span class="user-pill" id="userPill">尚未建立隊員資料</span>
 </header>
 <div class="layout">
@@ -176,13 +178,8 @@ const ADV_IDS=["coverage","tactics","firstperson"];
 const $=id=>document.getElementById(id);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const emptyArr=n=>Array(n).fill(null);
-const STORE="softball_lab_complete_2026_v1";
 let database={active:null,players:[]};
-try{
-  const old=JSON.parse(localStorage.getItem(STORE)||"null");
-  if(old&&Array.isArray(old.players))database=old;
-}catch(e){}
-function save(){try{localStorage.setItem(STORE,JSON.stringify(database))}catch(e){console.warn("本機儲存失敗",e)}}
+function save(){/* 正式版：本機暫存選項，成績經 API 提交後才寫入 Supabase */}
 function player(){return database.players.find(p=>p.id===database.active)||null}
 function createPlayer(name,role){
   return {
@@ -997,8 +994,7 @@ document.addEventListener("change",event=>{
     p.observed[Number(el.dataset.idx)]=el.checked;p.approval=null;
   }
   if(el.dataset.check==="practice"){p.practice=el.checked;p.approval=null}
-  if(el.dataset.select==="drill"){p.drill=el.value;p.approval=null}
-  save();render(true);
+  if(el.dataset.select==="drill"){p.drill=el.value;p.approval=null}  save();render(true);
 });
 document.addEventListener("input",event=>{
   const el=event.target,p=player();
@@ -1059,6 +1055,206 @@ function exportCSV(){
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
+
+
+/* ===== Supabase：登入、隊員評量與雲端儲存 ===== */
+const SB_URL="https://wthfannthoesboitzsbs.supabase.co";
+const SB_PUBLIC_KEY="sb_publishable_exLvr_8dtYNRFp8HO1_lKg_QhR4JJmG";
+const sbClient=window.supabase.createClient(SB_URL,SB_PUBLIC_KEY);
+let signedInUser=null;
+let authBusy=false;
+let authNotice="";
+let accountRole="player";
+let currentAccountEmail="";
+
+function setCloudStatus(message,isError){
+  authNotice=message;
+  const el=document.getElementById("cloudStatus");
+  if(el){el.textContent=message;el.style.color=isError?"#a34d33":"#1b8651";}
+}
+function readField(id){return document.getElementById(id)?.value?.trim()||""}
+function cloudToolbar(){
+  const p=player();
+  const info=p?'<p>目前登入：<strong>'+safe(p.name)+'</strong>｜'+(p.role==="new"?"新隊員":"舊隊員")+
+    '。測驗提交後將儲存到 Supabase，現場技能只能由教練端檢核。</p>':
+    '<p>請先登入自己的帳號；每位隊員的學習進度與評量紀錄會分別保存。</p>';
+  const fields=signedInUser?'<div class="actions"><button class="btn" data-act="cloud-logout">登出帳號</button>'+
+    (accountRole==="coach"?'<a class="btn primary" href="coach.html">前往教練管理端 →</a>':"")+'</div>':
+    '<div class="form-row"><label>姓名 <input id="cloudName" autocomplete="name" placeholder="首次註冊時填寫"></label></div>'+
+    '<div class="form-row"><label>Email <input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>'+
+    '<label>密碼 <input id="cloudPassword" type="password" autocomplete="current-password" minlength="6" placeholder="至少 6 字元" required></label></div>'+
+    '<div class="actions"><button class="btn primary" data-act="cloud-login">登入</button>'+
+    '<button class="btn" data-act="cloud-signup">註冊新隊員帳號</button></div>'+
+    '<p class="muted">新帳號預設是新隊員；舊隊員身分須由教練確認後在 Supabase 的 profiles 調整。</p>';
+  return '<section class="panel"><h2>隊員帳號與評量紀錄</h2>'+info+fields+
+    '<p id="cloudStatus" role="status" class="muted">'+safe(authNotice)+'</p></section>';
+}
+createToolbar=cloudToolbar;
+coachPanel=function(p){
+  return panel("實體技能與教練認證",
+    '<p>實體演練、基本技能及團隊溝通需要教練實際觀察後，由教練帳號在管理端登錄。'+
+    '隊員端只能查看結果，不能自行勾選通過。</p>'+
+    '<div class="metrics">'+metric("教練已確認實體練習",Boolean(p.practice),p.drill||"尚未記錄練習類型")+
+    metric("教練檢核紀錄",Boolean(p.approval),p.approval?"資料已儲存於 Supabase":"等待教練確認")+'</div>'+
+    (accountRole==="coach"?'<a class="btn" href="coach.html">開啟教練檢核頁 →</a>':""));
+};
+const baseSkillQuiz=skillQuiz;
+skillQuiz=function(p){return baseSkillQuiz(p).replace(/data-check="skill"/g,'data-check="skill" disabled')};
+const baseAdvancedQuiz=advancedQuiz;
+advancedQuiz=function(p){return baseAdvancedQuiz(p).replace(/data-check="observed"/g,'data-check="observed" disabled')};
+const baseAssessmentPage=assessmentPage;
+assessmentPage=function(){
+  return baseAssessmentPage()
+    .replace(/<button class="btn" data-act="reset-assessment">[\s\S]*?<\/button>/,"")
+    .replace("輸入姓名並選擇新隊員或舊隊員，系統就會顯示該級別的評量及學習標準。",
+             "請先使用 Email 與密碼登入自己的隊員帳號，再進行分級測驗。");
+};
+const baseBuildSidebar=buildSidebar;
+buildSidebar=function(){
+  baseBuildSidebar();
+  const pill=document.getElementById("userPill");
+  if(!signedInUser)pill.textContent="尚未登入｜前往學習評量";
+  const link=document.getElementById("coachShortcut");
+  if(link)link.hidden=accountRole!=="coach";
+};
+
+async function refreshCloudData(){
+  const {data:{user},error:userErr}=await sbClient.auth.getUser();
+  if(userErr||!user){signedInUser=null;currentAccountEmail="";accountRole="player";database={active:null,players:[]};render(true);return;}
+  signedInUser=user;currentAccountEmail=user.email||"";authNotice="";
+  const [profileResult,progressResult,quizResult,checksResult]=await Promise.all([
+    sbClient.from("profiles").select("id,display_name,member_type,account_role").eq("id",user.id).maybeSingle(),
+    sbClient.from("learning_progress").select("unit_id,completed").eq("player_id",user.id),
+    sbClient.from("quiz_attempts").select("quiz_kind,answers,submitted_at").eq("player_id",user.id).order("submitted_at",{ascending:false}).limit(100),
+    sbClient.from("skill_checks").select("check_kind,item_no,passed,notes,checked_at").eq("player_id",user.id).order("checked_at",{ascending:false}).limit(200)
+  ]);
+  const errors=[profileResult,progressResult,quizResult,checksResult].filter(r=>r.error);
+  if(errors.length){setCloudStatus("讀取資料失敗："+errors[0].error.message,true);console.error("Supabase read",errors);return;}
+  const profile=profileResult.data;
+  if(!profile){database={active:null,players:[]};authNotice="此帳號尚無 profiles 資料，請聯繫教練。";render(true);return;}
+  accountRole=profile.account_role==="coach"?"coach":"player";
+  const p=createPlayer(profile.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"隊員",
+                       profile.member_type==="old"?"old":"new");
+  p.id=user.id;
+  p.completed=(progressResult.data||[]).filter(x=>x.completed&&LEARN_IDS.includes(x.unit_id)).map(x=>x.unit_id);
+  const quizRows=quizResult.data||[];
+  const latestBasic=quizRows.find(x=>x.quiz_kind==="basic");
+  const latestAdvanced=quizRows.find(x=>x.quiz_kind==="scenario");
+  if(latestBasic){
+    const answers=latestBasic.answers||{};
+    const arr=Array.isArray(answers)?answers:answers.basic;
+    if(Array.isArray(arr)&&arr.length===10){p.basicAnswers=arr;p.basicSubmitted=true;}
+  }
+  if(latestAdvanced){
+    const ans=latestAdvanced.answers||{};
+    if(Array.isArray(ans.decisions)&&ans.decisions.length===5&&
+       Array.isArray(ans.calls)&&ans.calls.length===5){
+      p.advancedDecisions=ans.decisions;p.advancedCalls=ans.calls;p.advancedSubmitted=true;
+    }
+  }
+  const seen=new Set();
+  let practiceRecord=null;
+  for(const item of checksResult.data||[]){
+    const key=item.check_kind+":"+item.item_no;
+    if(seen.has(key))continue;seen.add(key);
+    if(item.check_kind==="basic_skill"&&item.item_no>=1&&item.item_no<=5)p.skills[item.item_no-1]=Boolean(item.passed);
+    if(item.check_kind==="scenario_communication"&&item.item_no>=1&&item.item_no<=5)p.observed[item.item_no-1]=Boolean(item.passed);
+    if(item.check_kind==="practice")practiceRecord=item;
+  }
+  if(practiceRecord?.passed){
+    p.practice=true;p.drill=practiceRecord.notes||"已完成現場練習";
+    p.approval={name:"經教練認證",time:practiceRecord.checked_at||""};
+  }
+  database={active:user.id,players:[p]};
+  render(true);
+}
+async function sendQuiz(p,kind){
+  let answers,score,total,passed;
+  if(kind==="basic"){
+    if(p.basicAnswers.some(x=>!Number.isInteger(x))){alert("請完成全部十題。");return;}
+    answers={basic:[...p.basicAnswers]};score=basicScore(p);total=10;passed=score>=8;
+  }else{
+    if(p.advancedDecisions.some(x=>!Number.isInteger(x))||p.advancedCalls.some(x=>!Number.isInteger(x))){
+      alert("請先完成五個情境的戰術判斷與口令。");return;
+    }
+    answers={decisions:[...p.advancedDecisions],calls:[...p.advancedCalls]};
+    score=ADV_Q.filter((q,i)=>advOnline(p,i)).length;total=5;passed=score>=4;
+  }
+  const {error}=await sbClient.from("quiz_attempts").insert({
+    player_id:signedInUser.id,quiz_kind:kind==="basic"?"basic":"scenario",
+    answers:answers,score:score,total:total,passed:passed
+  });
+  if(error){alert("成績儲存失敗："+error.message);return;}
+  if(kind==="basic")p.basicSubmitted=true;else p.advancedSubmitted=true;
+  setCloudStatus("評量結果已儲存到資料庫",false);render(true);
+}
+async function setCloudProgress(p,id){
+  const completed=!p.completed.includes(id);
+  const existing=await sbClient.from("learning_progress")
+    .select("unit_id").eq("player_id",signedInUser.id).eq("unit_id",id).maybeSingle();
+  if(existing.error){alert("進度查詢失敗："+existing.error.message);return;}
+  const row={player_id:signedInUser.id,unit_id:id,completed:completed,updated_at:new Date().toISOString()};
+  const response=existing.data?
+    await sbClient.from("learning_progress").update(row).eq("player_id",signedInUser.id).eq("unit_id",id):
+    await sbClient.from("learning_progress").insert(row);
+  if(response.error){alert("進度儲存失敗："+response.error.message);return;}
+  if(completed)p.completed.push(id);else p.completed=p.completed.filter(x=>x!==id);
+  render(true);
+}
+document.addEventListener("click",async function(ev){
+  const b=ev.target.closest("[data-act]");if(!b)return;
+  const act=b.dataset.act;
+  const handled=["cloud-login","cloud-signup","cloud-logout","submit-basic","submit-advanced",
+    "complete","verify-coach","reset-assessment","add-player","export"].includes(act);
+  if(!handled)return;
+  ev.stopPropagation();ev.preventDefault();
+  if(authBusy)return;
+  authBusy=true;
+  try{
+    if(act==="cloud-login"){
+      const email=readField("cloudEmail"),password=document.getElementById("cloudPassword")?.value||"";
+      if(!email||!password){setCloudStatus("請輸入 Email 與密碼",true);return;}
+      const {error}=await sbClient.auth.signInWithPassword({email,password});
+      if(error){setCloudStatus("登入失敗："+error.message,true);return;}
+      await refreshCloudData();return;
+    }
+    if(act==="cloud-signup"){
+      const name=readField("cloudName"),email=readField("cloudEmail"),password=document.getElementById("cloudPassword")?.value||"";
+      if(!name||!email||password.length<6){setCloudStatus("請填寫姓名、Email 及至少 6 碼的密碼",true);return;}
+      const {data,error}=await sbClient.auth.signUp({
+        email,password,options:{data:{display_name:name,member_type:"new"},
+        emailRedirectTo:location.origin+location.pathname}
+      });
+      if(error){setCloudStatus("註冊失敗："+error.message,true);return;}
+      if(!data.session){setCloudStatus("已提交註冊，請前往信箱確認驗證信，再回網站登入。",false);}
+      else{await refreshCloudData();setCloudStatus("註冊成功，已登入！",false);}
+      return;
+    }
+    if(act==="cloud-logout"){
+      const {error}=await sbClient.auth.signOut();
+      if(error){setCloudStatus("登出失敗："+error.message,true);return;}
+      signedInUser=null;accountRole="player";database={active:null,players:[]};
+      authNotice="已安全登出。";render(true);return;
+    }
+    if(!signedInUser){alert("請先到學習評量頁登入。");navigate("assessment");return;}
+    const p=player();if(!p){alert("尚未讀取到隊員資料。");return;}
+    if(act==="complete"){await setCloudProgress(p,currentPage);return;}
+    if(act==="submit-basic"||act==="submit-advanced"){
+      await sendQuiz(p,act==="submit-basic"?"basic":"scenario");return;
+    }
+    if(["verify-coach","reset-assessment","add-player","export"].includes(act)){
+      alert("此功能已轉至教練端或已停用，以保障資料正確性。");return;
+    }
+  }catch(error){console.error(error);setCloudStatus("操作失敗："+error.message,true);}
+  finally{authBusy=false;}
+},true);
+
+sbClient.auth.onAuthStateChange(function(ev){
+  if(ev==="SIGNED_IN"||ev==="SIGNED_OUT")setTimeout(function(){refreshCloudData().catch(console.error)},0);
+});
+refreshCloudData().catch(function(e){
+  console.error(e);setCloudStatus("登入狀態讀取失敗，請檢查網路。",true);
+});
 
 /* ============== 首次啟動 ============== */
 if(!location.hash)location.hash="#/home";
